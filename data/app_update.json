@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "config_version": "2026.12.04.23",
+  "config_version": "2026.12.04.24",
   "updated_at": "2026-12-04",
-  "version_code": 25,
-  "version_name": "1.0.0.25",
-  "title": "PocketBench 1.0.0.25",
-  "changelog": "PocketBench 1.0.0.25\n1. 版本号升级到 1.0.0.25\n2. 保持可选更新，保留稍后\n3. 修复云端更新线路，避免旧缓存\n4. 本应用由 LJJ 开发维护，未经允许不得搬运",
+  "version_code": 26,
+  "version_name": "1.0.0.26",
+  "title": "PocketBench 1.0.0.26",
+  "changelog": "PocketBench 1.0.0.26\n1. 版本号升级到 1.0.0.26\n2. 资源专区「待添加资源」改名为「临时 ROOT 提权工具」，收录 20 条临时提权工具\n3. 新增月虹提权助手、KuiRoot、风易冷提权、PD2426 临时 ROOT\n4. 贡献人员页支持圆形头像与 QQ 展示，新增早睡\n5. 本应用由 LJJ 开发维护，未经允许不得搬运",
   "apk_urls": [
-    "https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.25/PocketBench-1.0.0.25.apk",
-    "https://ghproxy.net/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.25/PocketBench-1.0.0.25.apk",
-    "https://gh-proxy.com/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.25/PocketBench-1.0.0.25.apk"
+    "https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.26/PocketBench-1.0.0.26.apk",
+    "https://ghproxy.net/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.26/PocketBench-1.0.0.26.apk",
+    "https://gh-proxy.com/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.26/PocketBench-1.0.0.26.apk"
   ],
-  "apk_size": 33125330,
-  "apk_sha256": "ee59eb4c06e40339bc9d993942cf644dd1ebb02cc4a8ad4c7cd5da56c87d0365",
+  "apk_size": 25311319,
+  "apk_sha256": "e5f2bf727ed1d3c87fce82aae1e097e04c137aca471e71a74b7cdb77fd36913b",
   "allow_reinstall": true
 }
