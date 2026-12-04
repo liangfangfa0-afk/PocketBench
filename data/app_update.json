@@ -7,10 +7,9 @@
   "title": "PocketBench 1.0.0.27",
   "changelog": "1.0.0.27\n更新公告\n1. 【优化】提升云端索引加载速度\n2. 【优化】提升安装包下载速度",
   "apk_urls": [
-    "https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.27/PocketBench-1.0.0.27.apk",
     "https://ghfast.top/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.27/PocketBench-1.0.0.27.apk",
-    "https://gh-proxy.com/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.27/PocketBench-1.0.0.27.apk",
-    "https://ghproxy.net/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.27/PocketBench-1.0.0.27.apk"
+    "https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.27/PocketBench-1.0.0.27.apk",
+    "https://gh-proxy.com/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.27/PocketBench-1.0.0.27.apk"
   ],
   "apk_size": 25327703,
   "apk_sha256": "da2e26cf2bfd6e13598bbba05838db0a47714050725f80dd29986fde8122ab2d",
