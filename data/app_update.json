@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "config_version": "2026.12.04.24",
+  "config_version": "2026.12.04.25",
   "updated_at": "2026-12-04",
   "version_code": 26,
   "version_name": "1.0.0.26",
   "title": "PocketBench 1.0.0.26",
-  "changelog": "PocketBench 1.0.0.26\n1. 版本号升级到 1.0.0.26\n2. 资源专区「待添加资源」改名为「临时 ROOT 提权工具」，收录 20 条临时提权工具\n3. 新增月虹提权助手、KuiRoot、风易冷提权、PD2426 临时 ROOT\n4. 贡献人员页支持圆形头像与 QQ 展示，新增早睡\n5. 本应用由 LJJ 开发维护，未经允许不得搬运",
+  "changelog": "1.0.0.26\n更新公告\n1. 【新增】 新增贡献人员\n2. 【新增】 新增LSPD模块以及提权类工具\n1. 【优化】提升应用整体稳定性增",
   "apk_urls": [
     "https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.26/PocketBench-1.0.0.26.apk",
     "https://ghproxy.net/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.26/PocketBench-1.0.0.26.apk",
