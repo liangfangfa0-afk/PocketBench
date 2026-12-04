@@ -1,0 +1,1870 @@
+{
+  "schema_version": 1,
+  "config_version": "1.3.1",
+  "updated_at": "2026-12-03",
+  "categories": [
+    {
+      "id": "1",
+      "name": "ROOT 管理器"
+    },
+    {
+      "id": "2",
+      "name": "KSU 模块"
+    },
+    {
+      "id": "3",
+      "name": "LSPosed 模块"
+    },
+    {
+      "id": "4",
+      "name": "使用须知"
+    },
+    {
+      "id": "5",
+      "name": "待添加资源"
+    },
+    {
+      "id": "6",
+      "name": "待添加资源"
+    },
+    {
+      "id": "7",
+      "name": "待添加资源"
+    },
+    {
+      "id": "8",
+      "name": "待添加资源"
+    },
+    {
+      "id": "9",
+      "name": "待添加资源"
+    },
+    {
+      "id": "10",
+      "name": "待添加资源"
+    },
+    {
+      "id": "11",
+      "name": "待添加资源"
+    },
+    {
+      "id": "12",
+      "name": "待添加资源"
+    },
+    {
+      "id": "13",
+      "name": "待添加资源"
+    },
+    {
+      "id": "14",
+      "name": "待添加资源"
+    },
+    {
+      "id": "15",
+      "name": "待添加资源"
+    },
+    {
+      "id": "16",
+      "name": "待添加资源"
+    },
+    {
+      "id": "17",
+      "name": "待添加资源"
+    },
+    {
+      "id": "18",
+      "name": "待添加资源"
+    },
+    {
+      "id": "19",
+      "name": "待添加资源"
+    },
+    {
+      "id": "20",
+      "name": "待添加资源"
+    },
+    {
+      "id": "21",
+      "name": "待添加资源"
+    },
+    {
+      "id": "22",
+      "name": "待添加资源"
+    },
+    {
+      "id": "23",
+      "name": "待添加资源"
+    },
+    {
+      "id": "24",
+      "name": "待添加资源"
+    },
+    {
+      "id": "25",
+      "name": "待添加资源"
+    },
+    {
+      "id": "26",
+      "name": "待添加资源"
+    },
+    {
+      "id": "27",
+      "name": "待添加资源"
+    }
+  ],
+  "resources": [
+    {
+      "id": "ksu",
+      "category_id": "1",
+      "name": "KSU 管理器",
+      "official_url": "https://github.com/tiann/KernelSU/releases/latest",
+      "description": "GKI 内核的原版 KernelSU 管理器，随官方 Release 发布；适用于内核 5.10 以上的机型，旧内核需要自行编译。",
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/tiann/KernelSU"
+        },
+        {
+          "label": "Telegram 频道",
+          "url": "https://t.me/KernelSU"
+        }
+      ],
+      "info": [
+        {
+          "label": "版本",
+          "value": "v3.3.1"
+        },
+        {
+          "label": "适用内核",
+          "value": "GKI 5.10+（4.14+ 需自行编译内核）"
+        },
+        {
+          "label": "Android 版本",
+          "value": "Android 12+"
+        }
+      ]
+    },
+    {
+      "id": "msk",
+      "category_id": "1",
+      "name": "MSK 管理器",
+      "official_url": "https://github.com/topjohnwu/Magisk/releases/latest",
+      "description": "面向 4.x 内核及更早机型的老牌管理器，即 Magisk 面具；官方仅通过 GitHub 发布，没有设立 Telegram 频道。",
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/topjohnwu/Magisk"
+        }
+      ],
+      "info": [
+        {
+          "label": "版本",
+          "value": "v31.1"
+        },
+        {
+          "label": "适用内核",
+          "value": "4.x 及更早（非 GKI）"
+        },
+        {
+          "label": "Android 版本",
+          "value": "Android 6.0+"
+        }
+      ]
+    },
+    {
+      "id": "apatch",
+      "category_id": "1",
+      "name": "APatch 管理器",
+      "info": [
+        {
+          "label": "版本",
+          "value": "11282"
+        },
+        {
+          "label": "适用内核",
+          "value": "3.18 - 6.12"
+        },
+        {
+          "label": "架构",
+          "value": "仅 ARM64"
+        }
+      ],
+      "official_url": "https://github.com/bmax121/APatch/releases/latest",
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/bmax121/APatch"
+        },
+        {
+          "label": "Telegram 频道",
+          "url": "https://t.me/APatchChannel"
+        }
+      ],
+      "description": "基于 KernelPatch 的内核级 ROOT 方案，支持 APM 模块与 KPM 内核模块；只支持 ARM64 设备。"
+    },
+    {
+      "id": "ksunext",
+      "category_id": "1",
+      "name": "KernelSU Next 管理器",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v3.4.2"
+        },
+        {
+          "label": "适用内核",
+          "value": "5.10+ GKI；4.19 - 5.4 需内置驱动"
+        },
+        {
+          "label": "旧内核",
+          "value": "4.14 以下需自行编译，3.18 起为实验性支持"
+        }
+      ],
+      "official_url": "https://github.com/KernelSU-Next/KernelSU-Next/releases/latest",
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/KernelSU-Next/KernelSU-Next"
+        }
+      ],
+      "description": "基于 KernelSU 的内核级 ROOT 方案；GKI 2.0 可直接使用预制镜像与 LKM，GKI 1.0 需要把驱动内置到内核。官方没有设立 Telegram 频道。"
+    },
+    {
+      "id": "yuehong-hide",
+      "category_id": "2",
+      "name": "月虹一键隐藏",
+      "description": "支持 KernelSU、APatch、Magisk 全分支的环境隐藏模块，也支持越狱、免解等特殊 ROOT 方式；内置教程，官网自动提供最新版。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "5.5.6（以官网最新版为准）"
+        },
+        {
+          "label": "适用环境",
+          "value": "KernelSU / APatch / Magisk 全分支"
+        },
+        {
+          "label": "特殊 ROOT",
+          "value": "支持越狱、免解"
+        },
+        {
+          "label": "作者",
+          "value": "月虹yh"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "模块本体未单独开源，GitHub 仅作者主页"
+        }
+      ],
+      "links": [
+        {
+          "label": "官方网站",
+          "url": "https://yhyun.asia/"
+        },
+        {
+          "label": "酷安发布帖",
+          "url": "https://www.coolapk.com/feed/68653508"
+        },
+        {
+          "label": "作者 GitHub 主页",
+          "url": "https://github.com/qq2070006042-create"
+        }
+      ]
+    },
+    {
+      "id": "lsposed",
+      "category_id": "2",
+      "name": "LSPosed",
+      "official_url": "https://github.com/LSPosed/LSPosed/releases/latest",
+      "description": "Xposed 运行时钩子框架，通过 Zygisk 或 Riru 加载；官方 Release 停在 v1.9.2，支持 Android 8.1–14。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.9.2（官方最后发行）"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 8.1 - 14"
+        },
+        {
+          "label": "加载方式",
+          "value": "Zygisk / Riru"
+        },
+        {
+          "label": "作者",
+          "value": "LSPosed 团队"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/LSPosed/LSPosed"
+        },
+        {
+          "label": "官方网站",
+          "url": "https://lsposed.org"
+        },
+        {
+          "label": "Telegram 频道",
+          "url": "https://t.me/LSPosed"
+        }
+      ]
+    },
+    {
+      "id": "zygisknext",
+      "category_id": "2",
+      "name": "Zygisk Next",
+      "official_url": "https://github.com/Dr-TSNG/ZygiskNext/releases/latest",
+      "description": "zynext，独立的 Zygisk 实现：给 KernelSU 提供 Zygisk API，也可在关闭内置 Zygisk 的 Magisk 上替代使用。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.5.3"
+        },
+        {
+          "label": "KernelSU",
+          "value": "管理器版本不低于 11575，内核版本不低于 10940"
+        },
+        {
+          "label": "Magisk",
+          "value": "需关闭内置 Zygisk"
+        },
+        {
+          "label": "作者",
+          "value": "Dr-TSNG"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/Dr-TSNG/ZygiskNext"
+        }
+      ]
+    },
+    {
+      "id": "vector",
+      "category_id": "2",
+      "name": "Vector（LSPosed 分支）",
+      "official_url": "https://github.com/JingMatrix/Vector/releases/latest",
+      "description": "原 JingMatrix/LSPosed，现更名 Vector。支持 Android 8.1 到 17 Beta，仍在活跃维护，新系统上可替代停更的原版 LSPosed。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v2.2（GitHub 最新稳定版）"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 8.1 - 17 Beta"
+        },
+        {
+          "label": "作者",
+          "value": "JingMatrix"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/JingMatrix/Vector"
+        }
+      ]
+    },
+    {
+      "id": "antidizzy",
+      "category_id": "2",
+      "name": "晕动舒缓显示补全（欧加通用）",
+      "official_url": "https://github.com/MieAiiii/oplus-antidizzy-module/releases/latest",
+      "description": "给缺少「晕动舒缓显示」的 OPPO / 一加 / realme ColorOS 16 机型补全原生防晕动圆点；圆点由原厂 AntiDizzyView 绘制，模块只解锁开关、用系统传感器补位，并加边缘抗锯齿，不改分区。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v7.5"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS 16（Android 16）主力适配；ColorOS 15 及更早未验证"
+        },
+        {
+          "label": "依赖",
+          "value": "KernelSU + LSPosed"
+        },
+        {
+          "label": "LSPosed 作用域",
+          "value": "只勾系统框架"
+        },
+        {
+          "label": "作者",
+          "value": "MieAiiii"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/MieAiiii/oplus-antidizzy-module"
+        }
+      ]
+    },
+    {
+      "id": "opcamerapro",
+      "category_id": "3",
+      "name": "OPCameraPro（黑厂相机功能补全）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/com.tlsu.opluscamerapro/releases/latest",
+      "description": "面向 ColorOS 与 realmeUI 的相机/相册增强型 Xposed 模块，重点适配 ColorOS 16、realmeUI 7.0；支持 LUT 导入、ProXDR、实况照片、AI 相册等增强功能。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v3.1.22（官方模块仓库最新）"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS 16 / realmeUI 7.0；兼容 ColorOS 15 / realmeUI 6.0"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed v2.0+（API 101），不再兼容旧版 LSPosed"
+        },
+        {
+          "label": "挂载建议",
+          "value": "KernelSU LKM + Mountify / Hybrid Mount；相机与相册 App Profile 取消“默认卸载模块”"
+        },
+        {
+          "label": "作者",
+          "value": "Weverse"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "主仓库已转私有，GitHub 仅保留参考镜像"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/com.tlsu.opluscamerapro/"
+        },
+        {
+          "label": "GitHub 源码镜像",
+          "url": "https://github.com/Weverses/OPCameraPro"
+        },
+        {
+          "label": "官方 Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/com.tlsu.opluscamerapro/releases/"
+        },
+        {
+          "label": "Telegram 频道",
+          "url": "https://t.me/+awg-7X5Ggrs5NzZl"
+        }
+      ]
+    },
+    {
+      "id": "oshin",
+      "category_id": "3",
+      "name": "OShin（O神 / 原 OPatch）",
+      "official_url": "https://github.com/suqi8/OShin/releases/latest",
+      "description": "面向 ColorOS 16 的系统增强 Xposed 模块，覆盖状态栏、控制中心、桌面、锁屏和系统框架等 70 多个系统应用，提供 2000 多个可调选项，默认关闭、按需开启。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v16.14.1912（1455，2026-10-26）"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS 16 / realmeUI 7.0 / OxygenOS 16（Android 16）"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按功能选择“系统框架（android）”等"
+        },
+        {
+          "label": "Root 方案",
+          "value": "Magisk / KernelSU / APatch"
+        },
+        {
+          "label": "作者",
+          "value": "suqi8"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "2025-11-12 起主仓库转为私有，公开仓库仅作参考镜像"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/com.suqi8.oshin/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/suqi8/OShin/releases"
+        },
+        {
+          "label": "GitHub 镜像仓库",
+          "url": "https://github.com/suqi8/OShin"
+        },
+        {
+          "label": "Telegram 官方频道",
+          "url": "https://t.me/OPatchA"
+        }
+      ]
+    },
+    {
+      "id": "luckytool",
+      "category_id": "3",
+      "name": "LuckyTool（LT）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/com.luckyzyx.luckytool/releases/latest",
+      "description": "对 ColorOS 进行扩展优化的 Xposed 模块，永久免费；覆盖系统框架、SystemUI、桌面、设置以及 40 多个系统应用，开关改动可实时生效。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.3.4（20950，2026-04-27）"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS 12–17（OPPO / 一加 / realme）"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块推荐勾选"
+        },
+        {
+          "label": "权限与架构",
+          "value": "部分功能需要 Root；仅 arm64-v8a"
+        },
+        {
+          "label": "作者",
+          "value": "忆清鸣、luckyzyx"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "永久免费，源码公开（GPL-3.0）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/com.luckyzyx.luckytool/"
+        },
+        {
+          "label": "官方文档",
+          "url": "https://luckyzyx.gitlab.io/LuckyTool_Doc/"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/luckyzyx/LuckyTool"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/com.luckyzyx.luckytool/releases"
+        }
+      ]
+    },
+    {
+      "id": "hyperceiler",
+      "category_id": "3",
+      "name": "HyperCeiler（HyperOS 增强）",
+      "official_url": "https://github.com/ReChronoRain/HyperCeiler/releases/latest",
+      "description": "面向小米 HyperOS 的系统增强模块，覆盖系统界面、桌面、设置、通知与控制中心等，提供大量可开关的界面与行为调整。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "2.11.170（2026-11-22）"
+        },
+        {
+          "label": "适用系统",
+          "value": "HyperOS 3.0 / 3.0.300（Android 15/16）；HyperOS 2.0 部分版本需自行构建"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed（建议 API 101+）；启用后在模块内开启功能并重启作用域"
+        },
+        {
+          "label": "作者",
+          "value": "Sevtinge / HyperCeiler 贡献者"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "AGPL-3.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/ReChronoRain/HyperCeiler/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/ReChronoRain/HyperCeiler"
+        },
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/com.sevtinge.hyperceiler/"
+        },
+        {
+          "label": "官方文档",
+          "url": "https://hyperceiler.sevtinge.com/"
+        }
+      ]
+    },
+    {
+      "id": "coolapk-purifier",
+      "category_id": "3",
+      "name": "酷安净化（coolapk-purifier）",
+      "official_url": "https://github.com/yylsping/coolapk-purifier/releases/latest",
+      "description": "面向酷安的轻量净化模块，提供开屏/信息流广告、赞助卡片、话题推荐、更新提示等 12 项独立开关，并支持精简底部导航。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "2.10.0（2026-11-29）"
+        },
+        {
+          "label": "适用应用",
+          "value": "酷安 13.1.1–16.7.4（持续动态适配）"
+        },
+        {
+          "label": "框架要求",
+          "value": "支持 libxposed Modern API 102 的 LSPosed / Vector"
+        },
+        {
+          "label": "作者",
+          "value": "yylsping"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "MIT，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/yylsping/coolapk-purifier/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/yylsping/coolapk-purifier"
+        },
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.yylsping.coolapkpurifier/"
+        }
+      ]
+    },
+    {
+      "id": "asrish",
+      "category_id": "3",
+      "name": "Asrish（按应用单独设置）",
+      "official_url": "https://github.com/otouotouotou/Asrish/releases/latest",
+      "description": "按应用单独调整屏幕方向、全屏模式、字体缩放、DPI、语言、截屏权限、保持亮屏、静音等，基于公开 API 实现，适合替代老旧的 App Settings。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v0.10.10（2026-11-27）"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 8.1+；主要在 Android 14+ 验证"
+        },
+        {
+          "label": "框架要求",
+          "value": "支持 Modern Xposed API 102 的 LSPosed"
+        },
+        {
+          "label": "作者",
+          "value": "otouotouotou"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "Apache-2.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/otouotouotou/Asrish/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/otouotouotou/Asrish"
+        }
+      ]
+    },
+    {
+      "id": "douai",
+      "category_id": "3",
+      "name": "DouAi（抖音增强）",
+      "official_url": "https://github.com/yudigaga/DouAi/releases/latest",
+      "description": "面向抖音的 LSPosed 增强模块，基于 libxposed API 102，提供界面精简、推荐流过滤、AI 流式回复与续播进度等增强功能。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v0.3.22（2026-12-01）"
+        },
+        {
+          "label": "适用应用",
+          "value": "抖音（部分功能随版本适配；41.3.0 仍有功能未适配）"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed / 支持 libxposed API 102"
+        },
+        {
+          "label": "作者",
+          "value": "yudigaga"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，仓库未声明 License"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/yudigaga/DouAi/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/yudigaga/DouAi"
+        },
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.yudigaga.douai/"
+        },
+        {
+          "label": "免责协议",
+          "url": "https://github.com/yudigaga/DouAi/blob/main/DISCLAIMER.md"
+        }
+      ]
+    },
+    {
+      "id": "fakepers",
+      "category_id": "3",
+      "name": "FakePers（权限伪装）",
+      "official_url": "https://github.com/pwh-pwh/FakePers/releases/latest",
+      "description": "面向测试与隐私场景的权限伪装模块，可让目标应用看到“已授权”，并按权限组返回空通讯录、短信、通话记录、日历、媒体等数据。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v0.1.1（2026-07-23）"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 8.0+（minSdk 26）"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；Xposed minVersion 93"
+        },
+        {
+          "label": "作者",
+          "value": "pwh-pwh"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，仓库未声明 License"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/pwh-pwh/FakePers/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/pwh-pwh/FakePers"
+        },
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/com.pwh.fakepers/"
+        }
+      ]
+    },
+    {
+      "id": "coloros-notify-icon",
+      "category_id": "3",
+      "name": "ColorOS 通知图标增强",
+      "official_url": "https://github.com/fankes/ColorOSNotifyIcon/releases/latest",
+      "description": "为 ColorOS 优化通知图标，支持流体云、媒体通知、控制中心播放器、息屏图标和会话通知图标，并适配原生通知图标规范。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "2.0.2（2026-11-20）"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS 16+；ColorOS 17 部分角标显示已改善"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；替换流体云图标需勾选“系统消息”作用域"
+        },
+        {
+          "label": "作者",
+          "value": "Fankes"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "AGPL-3.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/fankes/ColorOSNotifyIcon/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/fankes/ColorOSNotifyIcon"
+        },
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/com.fankes.coloros.notify/"
+        }
+      ]
+    },
+    {
+      "id": "coloros-media-player-replacer",
+      "category_id": "3",
+      "name": "ColorOS 媒体播放器替换",
+      "official_url": "https://github.com/124019/ColorOSMediaPlayerReplacer/releases/latest",
+      "description": "把 ColorOS 自带的 com.coloros.video 媒体播放器替换为系统默认播放器，解决更改默认视频打开方式后仍被自带播放器接管的问题。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.0.1（2026-11-22）"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS（具体版本以模块 README 为准）"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；按 README 勾选作用域"
+        },
+        {
+          "label": "作者",
+          "value": "124019"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-3.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/124019/ColorOSMediaPlayerReplacer/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/124019/ColorOSMediaPlayerReplacer"
+        },
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.befidc124019.mediaplayerreplacer/"
+        }
+      ]
+    },
+    {
+      "id": "doubletap-camera",
+      "category_id": "3",
+      "name": "双击电源键直开相机",
+      "official_url": "https://github.com/HaperWu/doubletapcamera/releases/latest",
+      "description": "把 ColorOS / 一加双击电源键的默认目标从钱包改为相机，支持锁屏直接唤起并连续拍照，并兜底修复锁屏音量键快门。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.1.1（2026-11-21）"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS / 一加（需 Oplus 相机与钱包控制器）"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；需勾选 system 与 com.oplus.camera 作用域"
+        },
+        {
+          "label": "作者",
+          "value": "HaperWu"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "MIT，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/HaperWu/doubletapcamera/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/HaperWu/doubletapcamera"
+        },
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.haperwu.doubletapcamera/"
+        }
+      ]
+    },
+    {
+      "id": "colorduo",
+      "category_id": "3",
+      "name": "ColorDuo（三合一状态栏图标）",
+      "official_url": "https://github.com/chorusfruit-233/ColorDuo/releases/latest",
+      "description": "面向 ColorOS 15–17 的状态栏图标模块，把电池、Wi-Fi 与移动信号整合为类似 iPhone 的三合一图标，移植自 HyperDuo。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v0.4.6（2026-11-29）"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS 15–17（15/16 为实验性适配）"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；安装后重启 SystemUI 或手机"
+        },
+        {
+          "label": "作者",
+          "value": "chorusfruit-233"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-3.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/chorusfruit-233/ColorDuo/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/chorusfruit-233/ColorDuo"
+        },
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.chorusfruit_233.colorduo/"
+        }
+      ]
+    },
+    {
+      "id": "fcmfix",
+      "category_id": "3",
+      "name": "fcmfix（FCM 推送修复）",
+      "official_url": "https://github.com/kooritea/fcmfix/releases/latest",
+      "description": "让 GMS 的 FCM 广播唤醒已停止或未启动的应用，并针对 MIUI/HyperOS、OxygenOS 15、ColorOS 15 等系统动态解除自启动和后台通知限制。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "20261106（2026-11-06）"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 10+；MIUI/HyperOS、OxygenOS 15、ColorOS 15 等"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed API 101+（不支持 API 101 的框架勿用）"
+        },
+        {
+          "label": "作者",
+          "value": "kooritea"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "MIT，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/kooritea/fcmfix/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/kooritea/fcmfix"
+        },
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/com.kooritea.fcmfix/"
+        }
+      ]
+    },
+    {
+      "id": "hma-oss",
+      "category_id": "2",
+      "name": "HMA-OSS（Zygisk 应用列表隐藏）",
+      "official_url": "https://github.com/frknkrc44/HMA-OSS/releases/latest",
+      "description": "Hide My Applist 的开源分支，改用 Zygisk 实现，用来隐藏应用列表、设置入口和安装器；在 KernelSU / APatch 上需要先装 Zygisk Next，Magisk 则要开启内置 Zygisk。它不是 LSPosed 模块。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "oss-177（2026-11-18）"
+        },
+        {
+          "label": "适用环境",
+          "value": "Magisk（内置 Zygisk）/ KernelSU / APatch + Zygisk Next"
+        },
+        {
+          "label": "框架要求",
+          "value": "Zygisk；不是 LSPosed 模块"
+        },
+        {
+          "label": "作者",
+          "value": "frknkrc44"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（AGPL-3.0，以仓库许可证为准）"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/frknkrc44/HMA-OSS"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/frknkrc44/HMA-OSS/releases"
+        },
+        {
+          "label": "官方 Wiki",
+          "url": "https://github.com/frknkrc44/HMA-OSS/wiki"
+        },
+        {
+          "label": "Telegram 频道",
+          "url": "https://t.me/aerathfuns"
+        }
+      ]
+    },
+    {
+      "id": "play-integrity-fix",
+      "category_id": "2",
+      "name": "Play Integrity Fix",
+      "official_url": "https://github.com/KOWX712/PlayIntegrityFix/releases/latest",
+      "description": "修复 Play Integrity 设备认证结果，让受 Play Integrity 校验的应用恢复可用；只处理设备 verdict，不负责隐藏 Root，也不保证绕过其他应用的检测。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v4.9-inject-s（2026-10-15）"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 8–17"
+        },
+        {
+          "label": "依赖",
+          "value": "Zygisk（Magisk 内置 Zygisk 或 Zygisk Next / NeoZygisk / ReZygisk）"
+        },
+        {
+          "label": "注意",
+          "value": "与 TrickyStore / TEESimulator 同用时关闭 spoofProvider"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "KOWX712"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-3.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/playintegrityfix/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/KOWX712/PlayIntegrityFix"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/KOWX712/PlayIntegrityFix/releases"
+        }
+      ]
+    },
+    {
+      "id": "hybrid-mount",
+      "category_id": "2",
+      "name": "Hybrid Mount（元模块）",
+      "official_url": "https://github.com/Hybrid-Mount/meta-hybrid_mount/releases/latest",
+      "description": "给 KernelSU / APatch 用的混合挂载元模块，按模块和路径混用 OverlayFS、Magic Mount 与 VFS，适合安装需要 systemless 改动的模块；不要和 Magic Mount-rs、NoMount 同时启用。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "6.2.6（2026-11-14）"
+        },
+        {
+          "label": "适用环境",
+          "value": "KernelSU / APatch"
+        },
+        {
+          "label": "挂载后端",
+          "value": "OverlayFS / Magic Mount / VFS（可逐模块、逐路径选择）"
+        },
+        {
+          "label": "架构",
+          "value": "arm64 / armv7 / x86_64 / riscv64"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "Hybrid Mount Developers"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-3.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/hybrid_mount/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/Hybrid-Mount/meta-hybrid_mount"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Hybrid-Mount/meta-hybrid_mount/releases"
+        }
+      ]
+    },
+    {
+      "id": "magic-mount-rs",
+      "category_id": "2",
+      "name": "Magic Mount-rs（元模块）",
+      "official_url": "https://github.com/Tools-cx-app/meta-magic_mount-rs/releases/latest",
+      "description": "基于 MKSU 的 Magic Mount 元模块，为 KernelSU / APatch 提供 systemless 挂载，支持 WebUI 配置；和 Hybrid Mount、NoMount 只能选一个启用。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v4.1.12-959（2026-10-30）"
+        },
+        {
+          "label": "适用环境",
+          "value": "KernelSU / APatch"
+        },
+        {
+          "label": "配置",
+          "value": "/data/adb/magic_mount/config.toml，或 WebUI 修改"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "Tools-cx-app"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-3.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/magic_mount_rs/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/Tools-cx-app/meta-magic_mount-rs"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Tools-cx-app/meta-magic_mount-rs/releases"
+        }
+      ]
+    },
+    {
+      "id": "ksu-tuner",
+      "category_id": "2",
+      "name": "KernelSU Tuner",
+      "official_url": "https://github.com/ylh440104/KernelSU-Tuner/releases/latest",
+      "description": "内核级性能调度模块，按温度、亮屏/息屏和充电状态自动切换性能档位，也支持按应用策略和充电限制；所有策略都在 WebUI 里调。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v3.6.0"
+        },
+        {
+          "label": "适用环境",
+          "value": "KernelSU"
+        },
+        {
+          "label": "功能",
+          "value": "性能档位 / 温控切换 / 充电限制 / 按应用策略"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "ylh440104"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-3.0，源码公开"
+        },
+        {
+          "label": "注意",
+          "value": "和 HyperCool、ColorOS 温控的限频功能重叠，先小范围试再决定留哪个"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/KernelSU-Tuner/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/ylh440104/KernelSU-Tuner"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/ylh440104/KernelSU-Tuner/releases"
+        }
+      ]
+    },
+    {
+      "id": "hypercool",
+      "category_id": "2",
+      "name": "HyperCool（降温与省电）",
+      "official_url": "https://github.com/yudharn/HyperCool/releases/latest",
+      "description": "面向高通和天玑的降温、省电模块，WebUI 逐项开关 CPU/GPU 限频、息屏省电、后台休眠和充电保护；偏续航，不追峰值性能。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v2.4.1（2026-11-27）"
+        },
+        {
+          "label": "适用环境",
+          "value": "KernelSU / Magisk"
+        },
+        {
+          "label": "平台",
+          "value": "高通 / 联发科"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "yudharn"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-3.0，源码公开"
+        },
+        {
+          "label": "注意",
+          "value": "和 KernelSU Tuner、ColorOS 温控都有限频/温控，别同时全开"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/hypercool/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/yudharn/HyperCool"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/yudharn/HyperCool/releases"
+        }
+      ]
+    },
+    {
+      "id": "qsc-battery",
+      "category_id": "2",
+      "name": "QSC 充电控制",
+      "official_url": "https://github.com/Eikeitsu/QSC-Battery/releases/latest",
+      "description": "充电管理模块，支持电量/温度停充、可选电流限制、分时段/按应用/无线策略，带 WebUI 和可选伴侣 App；充电节点按本机探测，刷入后需自行验证。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "2026.11.26"
+        },
+        {
+          "label": "适用环境",
+          "value": "Magisk / KernelSU / APatch"
+        },
+        {
+          "label": "功能",
+          "value": "电量停充 / 温度停充 / 电流限制 / 分级省电 / 充电曲线"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "Eikeitsu"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，许可证以仓库为准"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/QSC_Battery/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/Eikeitsu/QSC-Battery"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Eikeitsu/QSC-Battery/releases"
+        }
+      ]
+    },
+    {
+      "id": "coloros-thermal",
+      "category_id": "2",
+      "name": "ColorOS 温控与云控",
+      "official_url": "https://github.com/706412584/ColorOS-thermal/releases/latest",
+      "description": "ColorOS / 一加工具：解除大核 58% 出厂频率上限，按机身温度自动收回；拦截 OTA、系统静默更新和云控组件，并带内存面板与云控残留清理。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "01.7.76（2026-11-25）"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS / 氧OS，Android 12+，arm64-v8a"
+        },
+        {
+          "label": "适用环境",
+          "value": "KernelSU"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "酷安 @谋事在人"
+        },
+        {
+          "label": "开源情况",
+          "value": "MIT，源码公开"
+        },
+        {
+          "label": "注意",
+          "value": "解除限频后功耗和发热会上升，依赖温度保护；云控拦截按组件，不影响账号登录和支付"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/oplus-cloud-block/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/706412584/ColorOS-thermal"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/706412584/ColorOS-thermal/releases"
+        }
+      ]
+    },
+    {
+      "id": "coloros-logd",
+      "category_id": "2",
+      "name": "ColorOS16 优化版（Logd Disabler）",
+      "official_url": "https://github.com/starlifezzz/Logd_Disabler_ColorOS16/releases/latest",
+      "description": "专为 ColorOS 16（OPPO / 一加）做的系统精简与隐私优化：38 个开关覆盖日志、OTA、广告与遥测、云控域名和冗余服务，所有改动可一键还原。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v2.3.29（2026-11-16）"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS 16（OPPO / 一加）"
+        },
+        {
+          "label": "适用环境",
+          "value": "KernelSU"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "starlifezzz"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，许可证以仓库为准"
+        },
+        {
+          "label": "注意",
+          "value": "关掉某个服务等于停用对应功能，按需取舍；卸载模块可全部还原"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/Logd_Disabler_ColorOS16/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/starlifezzz/Logd_Disabler_ColorOS16"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/starlifezzz/Logd_Disabler_ColorOS16/releases"
+        }
+      ]
+    },
+    {
+      "id": "coloros-wifi-sense",
+      "category_id": "2",
+      "name": "ColorOS WIFI 感知",
+      "official_url": "https://github.com/mazemingw/coloros-wifi-sense/releases/latest",
+      "description": "弱信号时自动断开当前 Wi-Fi 接入点，可选原生流体云倒计时和手动断开；阈值、倒计时、息屏策略都可调，默认 -80 dBm、7 秒。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.7.0（2026-11-23）"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS / Android 10+"
+        },
+        {
+          "label": "适用环境",
+          "value": "Magisk / KernelSU"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "酷安 @NVMEX夜莺"
+        },
+        {
+          "label": "开源情况",
+          "value": "Apache-2.0，源码公开"
+        },
+        {
+          "label": "注意",
+          "value": "建议关闭欧加网络助手里自带的弱信号断开，避免重复触发"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/coloros_wifi_sense/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/mazemingw/coloros-wifi-sense"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/mazemingw/coloros-wifi-sense/releases"
+        }
+      ]
+    },
+    {
+      "id": "bye-blur",
+      "category_id": "2",
+      "name": "Bye Blur（关闭模糊）",
+      "official_url": "https://github.com/LeanxModulostk/Bye-Blur/releases/latest",
+      "description": "关闭系统窗口模糊效果，减少 GPU 合成开销，适合追求流畅和省电的机器；只改模糊，不动其他动画。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v9（2026-11-13）"
+        },
+        {
+          "label": "适用环境",
+          "value": "Magisk / KernelSU"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "Lean"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，许可证以仓库为准"
+        },
+        {
+          "label": "注意",
+          "value": "ColorOS 需实测；关掉后部分系统界面会显得生硬或透明"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/ByeBlur/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/LeanxModulostk/Bye-Blur"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/LeanxModulostk/Bye-Blur/releases"
+        }
+      ]
+    },
+    {
+      "id": "clipshield",
+      "category_id": "2",
+      "name": "别动我的剪切板（ClipShield）",
+      "official_url": "https://github.com/klmmlk/KernelSU-ClipShield/releases/latest",
+      "description": "按应用拦截剪贴板读取和监听，防止国产 App 在后台偷读验证码、口令和复制内容；智能模式只在用户主动粘贴时放行，WebUI 可按包名配置。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.2.1（2026-10-13）"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 13+，arm64-v8a"
+        },
+        {
+          "label": "适用环境",
+          "value": "KernelSU + Zygisk Next / ReZygisk"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "klmmlk"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-3.0，源码公开"
+        },
+        {
+          "label": "注意",
+          "value": "不要拉黑输入法；WebView 里的粘贴可能误拦，遇到就把该应用设为放行"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/clipshield/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/klmmlk/KernelSU-ClipShield"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/klmmlk/KernelSU-ClipShield/releases"
+        }
+      ]
+    },
+    {
+      "id": "certbridge",
+      "category_id": "2",
+      "name": "证书桥（CertBridge）",
+      "official_url": "https://github.com/Eikeitsu/CertBridge/releases/latest",
+      "description": "把 Reqable、ProxyPin 或自定义 PEM 合并进系统信任库，不改系统分区；支持开机注入、免重启热挂载、挂载隐藏协助和 Zygisk 过滤，适合抓包调试。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v5.2.0（2026-11-26）"
+        },
+        {
+          "label": "适用环境",
+          "value": "Magisk / KernelSU / APatch"
+        },
+        {
+          "label": "架构",
+          "value": "arm64（另提供 arm32 / x86 / x64）"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "Eikeitsu"
+        },
+        {
+          "label": "开源情况",
+          "value": "MIT，源码公开"
+        },
+        {
+          "label": "注意",
+          "value": "证书只应注入自己可控的调试环境，别把来源不明的 CA 装进系统信任库"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/CertBridge/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/Eikeitsu/CertBridge"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Eikeitsu/CertBridge/releases"
+        }
+      ]
+    },
+    {
+      "id": "fusehide",
+      "category_id": "2",
+      "name": "Zygisk - FuseHide",
+      "official_url": "https://github.com/XiaoTong6666/FuseHide/releases/latest",
+      "description": "通过 Zygisk 注入 MediaProvider，按 UID 过滤 /sdcard 的可见范围，让指定应用看不到某些目录或文件；也提供 LSPosed 后端，这里收的是免 LSPosed 的 Zygisk 版。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "1.222（222-53997de-release）"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 12+"
+        },
+        {
+          "label": "适用环境",
+          "value": "KernelSU + Zygisk（standalone）"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "XiaoTong6666"
+        },
+        {
+          "label": "开源情况",
+          "value": "Apache-2.0，源码公开"
+        },
+        {
+          "label": "注意",
+          "value": "存储过滤规则配错会让应用找不到文件，先小范围加白名单"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/zygisk_fusehide/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/XiaoTong6666/FuseHide"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/XiaoTong6666/FuseHide/releases"
+        }
+      ]
+    },
+    {
+      "id": "movecertificate",
+      "category_id": "2",
+      "name": "MoveCertificate（系统证书迁移）",
+      "official_url": "https://github.com/ys1231/MoveCertificate-ksu/releases/latest",
+      "description": "把用户证书移动到系统信任库，支持 Android 7–17，兼容 Magisk / KernelSU / APatch；适合把抓包或内网 CA 变成系统级信任。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.6.2（2026-09-02）"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 7–17"
+        },
+        {
+          "label": "适用环境",
+          "value": "Magisk / KernelSU / APatch"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "ys1231"
+        },
+        {
+          "label": "开源情况",
+          "value": "Apache-2.0，源码公开"
+        },
+        {
+          "label": "注意",
+          "value": "手动模式会覆盖同名系统证书；优先用系统设置安装证书"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/MoveCertificate/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/ys1231/MoveCertificate-ksu"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/ys1231/MoveCertificate-ksu/releases"
+        }
+      ]
+    },
+    {
+      "id": "ksu-grant-toast",
+      "category_id": "2",
+      "name": "KernelSU Grant Toast",
+      "official_url": "https://github.com/NativeStar/KernelSUGrantToast/releases/latest",
+      "description": "让 KernelSU 在应用获得超级用户权限时显示类似 Magisk 的 Toast，可自定义文案，并忽略指定应用的授权提示。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "2.5（2026-11-21）"
+        },
+        {
+          "label": "适用环境",
+          "value": "仅官方 KernelSU（需支持 Su 日志）"
+        },
+        {
+          "label": "依赖",
+          "value": "不依赖 Zygisk 或元模块"
+        },
+        {
+          "label": "来源",
+          "value": "KernelSU 官方模块库（不可变 Release）"
+        },
+        {
+          "label": "作者",
+          "value": "NativeStar"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-3.0，源码公开"
+        },
+        {
+          "label": "注意",
+          "value": "只测试过官方版，KernelSU Next 和其他分支兼容性未知"
+        }
+      ],
+      "links": [
+        {
+          "label": "KernelSU 官方模块页",
+          "url": "https://modules.kernelsu.org/zh-CN/modules/ksuGrantToast/"
+        },
+        {
+          "label": "GitHub 仓库",
+          "url": "https://github.com/NativeStar/KernelSUGrantToast"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/NativeStar/KernelSUGrantToast/releases"
+        }
+      ]
+    }
+  ]
+}
