@@ -11,8 +11,8 @@ android {
         applicationId = "com.ljj.PocketBench"
         minSdk = 34
         targetSdk = 36
-        versionCode = 26
-        versionName = "1.0.0.26"
+        versionCode = 27
+        versionName = "1.0.0.27"
     }
     buildFeatures { compose = true }
     compileOptions {

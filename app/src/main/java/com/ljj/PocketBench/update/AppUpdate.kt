@@ -16,6 +16,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -177,7 +180,8 @@ object AppUpdateRepository {
         }
 
         var lastError = ""
-        for (url in info.apkUrls) {
+        val orderedUrls = runCatching { rankUrls(info.apkUrls) }.getOrDefault(info.apkUrls)
+        for (url in orderedUrls) {
             val ok = runCatching {
                 downloadOne(url, partFile, info, onProgress)
             }.getOrElse { error ->
@@ -208,6 +212,38 @@ object AppUpdateRepository {
         AppDownloadResult(finalFile)
     }
 
+    private suspend fun rankUrls(urls: List<String>): List<String> {
+        if (urls.size <= 1) return urls
+        return coroutineScope {
+            urls.map { url -> async(Dispatchers.IO) { url to probeUrl(url) } }
+                .awaitAll()
+                .sortedBy { it.second ?: Long.MAX_VALUE }
+                .map { it.first }
+        }
+    }
+
+    private fun probeUrl(url: String): Long? {
+        val started = System.nanoTime()
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 4_000
+            readTimeout = 4_000
+            instanceFollowRedirects = true
+            useCaches = false
+            setRequestProperty("Range", "bytes=0-0")
+            setRequestProperty("Accept", "application/octet-stream")
+            setRequestProperty("User-Agent", "PocketBench/1.0")
+        }
+        return try {
+            val code = connection.responseCode
+            if (code in 200..299) (System.nanoTime() - started) / 1_000_000L else null
+        } catch (_: Exception) {
+            null
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     private fun downloadOne(
         url: String,
         partFile: File,
@@ -226,6 +262,7 @@ object AppUpdateRepository {
             instanceFollowRedirects = true
             useCaches = false
             setRequestProperty("Accept", "application/octet-stream")
+            setRequestProperty("Accept-Encoding", "identity")
             setRequestProperty("User-Agent", "PocketBench/1.0")
             if (existing > 0L) setRequestProperty("Range", "bytes=$existing-")
         }

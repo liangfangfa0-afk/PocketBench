@@ -12,7 +12,10 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -81,6 +84,7 @@ object CatalogVersion {
 object CloudCatalogStore {
     private const val CACHE_DIR = "cloud_catalog"
     private const val MAX_RESPONSE_BYTES = 4 * 1024 * 1024
+    private const val FETCH_GRACE_MS = 500L
 
     private val memory = mutableMapOf<String, CatalogPayload>()
     private val errors = mutableMapOf<String, String>()
@@ -223,15 +227,30 @@ object CloudCatalogStore {
         val error: String,
     )
 
-    private suspend fun fetchBest(spec: CloudCatalogSpec): FetchBest {
-        val results = coroutineScope {
-            spec.urls.map { endpoint ->
-                async(Dispatchers.IO) { endpoint to download(endpoint, spec) }
-            }.awaitAll()
+    private suspend fun fetchBest(spec: CloudCatalogSpec): FetchBest = coroutineScope {
+        val channel = Channel<Pair<String, String?>>(Channel.UNLIMITED)
+        val jobs = spec.urls.map { endpoint ->
+            launch(Dispatchers.IO) {
+                runCatching { channel.send(endpoint to download(endpoint, spec)) }
+            }
         }
         var best: CatalogPayload? = null
+        var received = 0
+        var firstSuccessAt = -1L
         val failures = mutableListOf<String>()
-        for ((endpoint, raw) in results) {
+        while (received < spec.urls.size) {
+            val graceLeft = if (firstSuccessAt < 0) {
+                Long.MAX_VALUE
+            } else {
+                (FETCH_GRACE_MS - (System.currentTimeMillis() - firstSuccessAt)).coerceAtLeast(0L)
+            }
+            val item = if (graceLeft == Long.MAX_VALUE) {
+                channel.receive()
+            } else {
+                withTimeoutOrNull(graceLeft) { channel.receive() } ?: break
+            }
+            received += 1
+            val (endpoint, raw) = item
             if (raw == null) {
                 failures += "${sourceLabel(endpoint)}不可用"
                 continue
@@ -241,12 +260,15 @@ object CloudCatalogStore {
                 failures += "${sourceLabel(endpoint)}数据校验失败"
                 continue
             }
+            if (firstSuccessAt < 0) firstSuccessAt = System.currentTimeMillis()
             val current = best
             if (current == null || CatalogVersion.compare(parsed.version, current.version) > 0) {
                 best = parsed
             }
         }
-        return FetchBest(
+        jobs.forEach { it.cancel() }
+        channel.close()
+        FetchBest(
             payload = best,
             error = if (best == null) {
                 "云端四路均不可用：${failures.distinct().joinToString("、").ifBlank { "未知错误" }}"

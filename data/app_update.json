@@ -1,17 +1,18 @@
 {
   "schema_version": 1,
-  "config_version": "2026.12.04.26",
+  "config_version": "2026.12.04.27",
   "updated_at": "2026-12-04",
-  "version_code": 26,
-  "version_name": "1.0.0.26",
-  "title": "PocketBench 1.0.0.26",
-  "changelog": "1.0.0.26\n更新公告\n1. 【新增】 新增贡献人员\n2. 【新增】 新增LSPD模块以及提权类工具\n1. 【优化】提升应用整体稳定性增\n1.0.0.25\n更新公告\n1. 【修复】 修复了云端更新以及索引的问题\n2. 【修复】修复了重新下载安装包仍指向旧地址的问题\n3. 【优化】提升应用整体稳定性增强",
+  "version_code": 27,
+  "version_name": "1.0.0.27",
+  "title": "PocketBench 1.0.0.27",
+  "changelog": "1.0.0.27\n更新公告\n1. 【优化】提升云端索引加载速度\n2. 【优化】提升安装包下载速度",
   "apk_urls": [
-    "https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.26/PocketBench-1.0.0.26.apk",
-    "https://ghproxy.net/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.26/PocketBench-1.0.0.26.apk",
-    "https://gh-proxy.com/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.26/PocketBench-1.0.0.26.apk"
+    "https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.27/PocketBench-1.0.0.27.apk",
+    "https://ghfast.top/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.27/PocketBench-1.0.0.27.apk",
+    "https://gh-proxy.com/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.27/PocketBench-1.0.0.27.apk",
+    "https://ghproxy.net/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.27/PocketBench-1.0.0.27.apk"
   ],
-  "apk_size": 25311319,
-  "apk_sha256": "e5f2bf727ed1d3c87fce82aae1e097e04c137aca471e71a74b7cdb77fd36913b",
+  "apk_size": 25327703,
+  "apk_sha256": "da2e26cf2bfd6e13598bbba05838db0a47714050725f80dd29986fde8122ab2d",
   "allow_reinstall": true
 }
