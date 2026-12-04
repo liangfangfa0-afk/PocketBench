@@ -1,15 +1,25 @@
 {
   "schema_version": 1,
-  "config_version": "2026.12.04.4",
+  "config_version": "2026.12.04.5",
   "updated_at": "2026-12-04",
   "title": "贡献人员",
   "footer": "感谢参与 PocketBench 开发、测试、反馈与建议的每一位。",
   "contributors": [
     {
+      "id": "zaoshui",
+      "name": "早睡",
+      "role": "功能建议 开发设计",
+      "summary": "功能建议、开发设计",
+      "qq": "3581441596",
+      "avatar": "https://aka.doubaocdn.com/s/dqGqREnFkd"
+    },
+    {
       "id": "ljj",
       "name": "LJJ",
       "role": "开发与维护",
-      "summary": "项目开发、界面与云端更新"
+      "summary": "项目开发、界面与云端更新",
+      "qq": "1529163324",
+      "avatar": "https://aka.doubaocdn.com/s/AA7P9eAZKF"
     },
     {
       "id": "community",

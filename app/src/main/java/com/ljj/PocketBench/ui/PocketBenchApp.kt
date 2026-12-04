@@ -1,5 +1,6 @@
 package com.ljj.PocketBench.ui
 
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.annotation.RequiresApi
 import android.graphics.BlendMode
@@ -29,6 +30,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
@@ -50,6 +53,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import kotlinx.coroutines.Dispatchers
+import java.net.URL
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -62,10 +66,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.itos.coui.icons.CouiIcons
@@ -1012,6 +1020,42 @@ private fun HomePage(
 }
 
 @Composable
+private fun ContributorAvatar(url: String) {
+    var image by remember(url) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(url) {
+        if (url.isBlank()) return@LaunchedEffect
+        image = withContext(Dispatchers.IO) {
+            runCatching {
+                val connection = URL(url).openConnection().apply {
+                    connectTimeout = 6_000
+                    readTimeout = 10_000
+                    setRequestProperty("User-Agent", "PocketBench/1.0")
+                }
+                connection.getInputStream().use { input ->
+                    BitmapFactory.decodeStream(input)?.asImageBitmap()
+                }
+            }.getOrNull()
+        }
+    }
+    Box(
+        modifier = Modifier.size(52.dp).clip(CircleShape).background(Color(0xFFE9E9EE)),
+        contentAlignment = Alignment.Center,
+    ) {
+        val bitmap = image
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+        } else {
+            PageItemIcon(CouiIcons.Filled.AppUpdate, PageIconGreen)
+        }
+    }
+}
+
+@Composable
 private fun ContributorsPage() {
     val catalog = rememberCloudCatalog(ContributorsCatalogSpec)
     val data = catalog.payload?.parsed
@@ -1051,10 +1095,19 @@ private fun ContributorsPage() {
                 val name = contributor.optString("name").trim()
                 val role = contributor.optString("role").trim()
                 if (name.isBlank()) continue
+                val avatar = contributor.optString("avatar").trim()
+                val qq = contributor.optString("qq").trim()
                 Item(
-                    icon = { PageItemIcon(CouiIcons.Filled.AppUpdate, PageIconGreen) },
-                    iconSize = 26.dp,
-                    summary = { Text(text = role.ifBlank { "贡献者" }, kind = CouiTextKind.ItemSummary) },
+                    icon = { ContributorAvatar(avatar) },
+                    iconSize = 52.dp,
+                    summary = {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            if (qq.isNotBlank()) {
+                                Text(text = "QQ $qq", kind = CouiTextKind.ItemSummary)
+                            }
+                            Text(text = role.ifBlank { "贡献者" }, kind = CouiTextKind.ItemSummary)
+                        }
+                    },
                 ) {
                     Text(text = name, kind = CouiTextKind.ItemTitle)
                 }

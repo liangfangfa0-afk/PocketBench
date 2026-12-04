@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "config_version": "2026.12.04.5",
+  "updated_at": "2026-12-04",
+  "title": "贡献人员",
+  "footer": "感谢参与 PocketBench 开发、测试、反馈与建议的每一位。",
+  "contributors": [
+    {
+      "id": "zaoshui",
+      "name": "早睡",
+      "role": "功能建议 开发设计",
+      "summary": "功能建议、开发设计",
+      "qq": "3581441596",
+      "avatar": "https://aka.doubaocdn.com/s/dqGqREnFkd"
+    },
+    {
+      "id": "ljj",
+      "name": "LJJ",
+      "role": "开发与维护",
+      "summary": "项目开发、界面与云端更新",
+      "qq": "1529163324",
+      "avatar": "https://aka.doubaocdn.com/s/AA7P9eAZKF"
+    },
+    {
+      "id": "community",
+      "name": "PocketBench 社区贡献者",
+      "role": "测试、反馈与建议",
+      "summary": "参与内测、提交反馈与提出建议的每一位"
+    }
+  ],
+  "notes": [
+    "贡献名单会持续整理；感谢所有帮助过 PocketBench 的人。",
+    "如果你参与过测试、提交过反馈或提供过建议，感谢你的支持。"
+  ]
+}
