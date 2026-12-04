@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "config_version": "1.3.1",
-  "updated_at": "2026-12-03",
+  "config_version": "1.3.4",
+  "updated_at": "2026-12-04",
   "categories": [
     {
       "id": "1",
@@ -21,7 +21,7 @@
     },
     {
       "id": "5",
-      "name": "待添加资源"
+      "name": "临时 ROOT 提权工具"
     },
     {
       "id": "6",
@@ -420,6 +420,108 @@
         {
           "label": "GitHub 仓库",
           "url": "https://github.com/MieAiiii/oplus-antidizzy-module"
+        }
+      ]
+    },
+    {
+      "id": "frostshade",
+      "category_id": "3",
+      "name": "FrostShade（磨砂堆叠通知 / 磨砂控制中心）",
+      "official_url": "https://github.com/MuYuanXing/FrostShade/releases/latest",
+      "description": "面向 ColorOS 15 / 16 的磨砂液态玻璃模块：通知中心提供可展开的堆叠通知，控制中心为原有快捷控件加上磨砂玻璃外观；「磨砂堆叠通知」与「磨砂控制中心」可分别开启。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.0.1（2026-11-23，LSPosed 模块仓库）"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS 15 / ColorOS 16；ColorOS 17 仅设置界面与效果演示"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域勾选「系统界面」，启用后重启系统界面或手机"
+        },
+        {
+          "label": "主要功能",
+          "value": "堆叠层数 / 露出高度 / 排序可调，支持背景模糊、卡片浓度、阴影与亮边；控制中心可加浅色额外压暗"
+        },
+        {
+          "label": "作者",
+          "value": "MuYuanXing（酷安：穆远星）"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "MPL-2.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.muyuanxing.frostshade/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/MuYuanXing/FrostShade/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/MuYuanXing/FrostShade"
+        }
+      ]
+    },
+    {
+      "id": "live-notify",
+      "category_id": "3",
+      "name": "实况通知（安卓原生上岛）",
+      "official_url": "https://www.skcts.top/",
+      "description": "把系统通知推送到屏幕顶部胶囊的实况通知工具：支持全应用通知上岛、音乐歌词上岛，并可对接澎湃超级岛、OriginOS 原子岛、ColorOS 流体云等系统实况通知形态；通知内容在本机处理，不上传正文。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "3.10.0（官方下载页）"
+        },
+        {
+          "label": "类型",
+          "value": "独立应用，非 Xposed 模块，免 Root / 免 LSPosed"
+        },
+        {
+          "label": "适用系统",
+          "value": "应用本体 Android 12+；实况上岛需 Android 16+ 且机型支持系统实况通知"
+        },
+        {
+          "label": "权限要求",
+          "value": "通知权限、通知使用权、后台运行权限"
+        },
+        {
+          "label": "适配平台",
+          "value": "澎湃 OS / OriginOS / MagicOS / ColorOS 16+ / One UI 8+ / Nothing OS 等"
+        },
+        {
+          "label": "作者",
+          "value": "Spark（酷安：Spark_Weiyang）"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "免费使用，源码未公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "官方下载页",
+          "url": "https://www.skcts.top/"
+        },
+        {
+          "label": "B 站作者主页",
+          "url": "https://space.bilibili.com/445765583"
         }
       ]
     },
@@ -1863,6 +1965,982 @@
         {
           "label": "GitHub Releases",
           "url": "https://github.com/NativeStar/KernelSUGrantToast/releases"
+        }
+      ]
+    },
+    {
+      "id": "yuehong",
+      "category_id": "5",
+      "name": "月虹提权助手（Stellar / GhostLock 双引擎）",
+      "official_url": "https://github.com/qq2070006042-create/yuehong-privilege-assistant",
+      "description": "面向自有或获授权设备的 Android 临时提权工作台：先检测机型、内核与安全补丁，再匹配 Stellar、DirtyFrag VR、GhostLock、GhostKey 或 vivo / iQOO 有线模式；Root 管理器与提权引擎在同一界面切换，权限只在本次开机周期有效，重启自动还原。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.6.8（源码 v1.6.7）"
+        },
+        {
+          "label": "提权引擎",
+          "value": "Stellar / DirtyFrag VR / GhostLock / GhostKey / vivo-iQOO 有线"
+        },
+        {
+          "label": "Android 版本",
+          "value": "Android 8.0+（Stellar 无线调试通常需 11+）"
+        },
+        {
+          "label": "安装包",
+          "value": "18.1 MB，arm64-v8a"
+        },
+        {
+          "label": "作者",
+          "value": "酷安 @月虹yh"
+        },
+        {
+          "label": "开源情况",
+          "value": "MPL-2.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "官方网站",
+          "url": "https://yuehongtiquan.cn/"
+        },
+        {
+          "label": "酷安发布帖",
+          "url": "https://www.coolapk.com/feed/73146928"
+        },
+        {
+          "label": "下载页",
+          "url": "https://yhyun.asia/"
+        },
+        {
+          "label": "夸克网盘（官网入口）",
+          "url": "https://pan.quark.cn/s/b7880eb86547"
+        }
+      ]
+    },
+    {
+      "id": "kuiroot",
+      "category_id": "5",
+      "name": "KuiRoot（临时 ROOT 权限工具箱）",
+      "official_url": "",
+      "description": "内存级临时 ROOT 工具箱：用 Shizuku 无线调试授权后读取机型、内核与补丁信息，从内置 45 套漏洞方案里自动匹配，免解 BL、不刷分区、不改 boot，重启即失效。目前只在第三方站点见到转载，未找到作者官方页或仓库，安装前请核对包名 com.kai.exphub 与文件校验值。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.0.0"
+        },
+        {
+          "label": "安装包",
+          "value": "约 112–116 KB"
+        },
+        {
+          "label": "包名",
+          "value": "com.kai.exphub"
+        },
+        {
+          "label": "提权方案",
+          "value": "内置 45 套，按内核自动匹配"
+        },
+        {
+          "label": "前置条件",
+          "value": "Shizuku 无线调试授权"
+        },
+        {
+          "label": "来源",
+          "value": "第三方转载（未见作者官方渠道）"
+        }
+      ],
+      "links": [
+        {
+          "label": "第三方转载页（3DM，非官方）",
+          "url": "https://shouyou.3dmgame.com/android/577393.html"
+        },
+        {
+          "label": "第三方转载页（87G，非官方）",
+          "url": "https://m.87g.com/az/227484.html"
+        }
+      ]
+    },
+    {
+      "id": "shark",
+      "category_id": "5",
+      "name": "Shark（多品牌一键临时 ROOT）",
+      "official_url": "https://github.com/CYB3R0ID694/Shark/releases/latest",
+      "description": "面向一加、OPPO、realme、iQOO、moto 的免解锁临时 ROOT 工具：通过 adb shell 驱动本地内核漏洞拿到临时内核权限，再按所选管理器加载 LKM，支持 KernelSU / KernelSU Next / BakaSU / SukiSU Ultra / FinaSU，重启后失效。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v2.6（2026-11-25）"
+        },
+        {
+          "label": "支持机型",
+          "value": "一加 / OPPO / realme / iQOO / Motorola（以仓库支持列表为准）"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2026-98260（POSIX CPU timer UAF）"
+        },
+        {
+          "label": "前置条件",
+          "value": "免解锁 BL；需要 adb shell（Stellar 或 Shizuku 驱动）"
+        },
+        {
+          "label": "权限时效",
+          "value": "仅当前开机周期，重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "CYB3R0ID694"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，仓库未统一声明 License（以仓库 LICENSE 为准）"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/CYB3R0ID694/Shark/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/CYB3R0ID694/Shark"
+        }
+      ]
+    },
+    {
+      "id": "ksu-root",
+      "category_id": "5",
+      "name": "KSuRoot（GhostLock 多机型 KernelSU 提权）",
+      "official_url": "https://github.com/hmascs/KSuRoot/releases/latest",
+      "description": "基于 CVE-2026-43499（GhostLock）的一键 KernelSU 提权工具，内置多厂商载荷，覆盖 vivo / iQOO、小米、三星、Pixel 等机型，按内核 6.1 / 6.6 / 6.12 分档匹配；不写分区、重启失效。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v4.1.2（2026-10-02）"
+        },
+        {
+          "label": "支持范围",
+          "value": "6.1 / 6.6 / 6.12 内核族，内置 122 条厂商载荷"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2026-43499（futex PI UAF）"
+        },
+        {
+          "label": "前置条件",
+          "value": "免解锁 BL；Shizuku / ADB shell；蓝厂机型建议先开「停止限制子进程」"
+        },
+        {
+          "label": "权限时效",
+          "value": "单次开机有效，重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "hmascs（基于 Root-My-Galaxy 4.x 增改）"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "Apache-2.0；仓库已归档，最后更新 2026-10-02"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/hmascs/KSuRoot/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/hmascs/KSuRoot"
+        }
+      ]
+    },
+    {
+      "id": "rootmyvivo",
+      "category_id": "5",
+      "name": "RootMyVivo（vivo / iQOO 免解锁 ROOT）",
+      "official_url": "https://github.com/zenyxx-xd/rootmyvivo/releases/latest",
+      "description": "面向锁定 Bootloader 的 vivo / iQOO 一键 ROOT：按内核完整版本匹配 payload，执行 GhostLock 提权后自动装入 KernelSU 系管理器；可开启重启后自动恢复，过程中出现内核 panic 属正常现象。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.5.6（2026-11-29）"
+        },
+        {
+          "label": "支持机型",
+          "value": "vivo / iQOO（按仓库 Payload 目录实时匹配）"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2026-43499（GhostLock，futex PI UAF）"
+        },
+        {
+          "label": "前置条件",
+          "value": "免解锁 BL；Shizuku 或 ADB over TCP"
+        },
+        {
+          "label": "权限时效",
+          "value": "重启失效，可在设置开启自动恢复"
+        },
+        {
+          "label": "作者",
+          "value": "zenyxx-xd"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，仓库未声明 License"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/zenyxx-xd/rootmyvivo/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/zenyxx-xd/rootmyvivo"
+        }
+      ]
+    },
+    {
+      "id": "fengyileng",
+      "category_id": "5",
+      "name": "风易冷提权（vivo / iQOO 临时 ROOT）",
+      "official_url": "",
+      "description": "面向 vivo / iQOO 橘子系统的临时 ROOT 工具：漏洞提权 + Shizuku 授权，内置 KernelSU 环境、支持 LSPosed 模块，重启后权限失效。主打 iQOO Z10 Turbo+，兼容 Z9TB+、iQOO 12、Y500 / Y500 Pro、X100 系列；只适用于橘子 7 及以下，橘子 8 与新 OriginOS 漏洞已封堵。仅在第三方站点见到转载，版本口径不一。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v2.0.0 / v3.0.0（转载站口径不一致）"
+        },
+        {
+          "label": "安装包",
+          "value": "11.41 MB（v3.0.0）/ 14.40 MB（v2.0.0）"
+        },
+        {
+          "label": "包名",
+          "value": "com.FYLROOT"
+        },
+        {
+          "label": "适配机型",
+          "value": "iQOO Z10 Turbo+、Z9TB+、iQOO 12、Y500 / Y500 Pro、X100 系列"
+        },
+        {
+          "label": "系统限制",
+          "value": "橘子 7 及以下，橘子 8 / 新 OriginOS 已封堵"
+        },
+        {
+          "label": "来源",
+          "value": "第三方转载（未见作者官方渠道）"
+        }
+      ],
+      "links": [
+        {
+          "label": "第三方转载页（当游，非官方）",
+          "url": "https://m.3h3.com/az/446478.html"
+        },
+        {
+          "label": "第三方转载页（3DM，非官方）",
+          "url": "https://shouyou.3dmgame.com/android/576738.html"
+        },
+        {
+          "label": "第三方转载页（52PK，非官方）",
+          "url": "https://m.52pk.com/soft/53470dfhoju.html"
+        }
+      ]
+    },
+    {
+      "id": "root-my-pixel",
+      "category_id": "5",
+      "name": "Root My Pixel（Pixel 一键临时 ROOT）",
+      "official_url": "https://github.com/alex193a/Root-My-Pixel/releases/latest",
+      "description": "面向 Google Pixel 的临时 ROOT 工具：用 NebuSec IonStack（CVE-2026-43499）取得临时 root，再装载 ReSukiSU / KernelSU；按机型与内核档案匹配 payload，需 Shizuku 提供 shell 权限。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.5（2026-09-07）"
+        },
+        {
+          "label": "支持机型",
+          "value": "Google Pixel（以应用内 profiles.json 支持列表为准）"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2026-43499（NebuSec IonStack）"
+        },
+        {
+          "label": "前置条件",
+          "value": "免解锁 BL；Shizuku"
+        },
+        {
+          "label": "权限时效",
+          "value": "临时 root，重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "alex193a"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，仓库未声明 License"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/alex193a/Root-My-Pixel/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/alex193a/Root-My-Pixel"
+        }
+      ]
+    },
+    {
+      "id": "root-my-galaxy",
+      "category_id": "5",
+      "name": "Root My Galaxy（三星 Galaxy 一键 ROOT）",
+      "official_url": "https://github.com/BuSung-dev/Root-My-Galaxy/releases/latest",
+      "description": "三星 Galaxy 专用一键 KernelSU 安装器：按机型与三段式内核版本精确匹配 payload，不改动 boot，重启后 ROOT 失效；机型清单与原生载荷放在独立仓库维护。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v0.2.65（2026-08-24）"
+        },
+        {
+          "label": "支持机型",
+          "value": "明确支持的三星机型 + 内核组合（见 Root-My-Galaxy-Payloads）"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2026-43499"
+        },
+        {
+          "label": "前置条件",
+          "value": "免解锁 BL；按应用提示授予 Shizuku / ADB 权限"
+        },
+        {
+          "label": "权限时效",
+          "value": "单次开机，重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "BuSung-dev"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "Apache-2.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/BuSung-dev/Root-My-Galaxy/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/BuSung-dev/Root-My-Galaxy"
+        },
+        {
+          "label": "机型与载荷列表",
+          "url": "https://github.com/BuSung-dev/Root-My-Galaxy-Payloads"
+        }
+      ]
+    },
+    {
+      "id": "root-my-s24",
+      "category_id": "5",
+      "name": "RootMyS24（Galaxy S24 系列临时 ROOT）",
+      "official_url": "https://github.com/NanoTurtle1145/root-my-s24/releases/latest",
+      "description": "面向三星 Galaxy S24 系列（SM-S92X0，国行 / 港版 / 台版）的免解锁临时 ROOT：双引擎适配 CVE-2026-98260 与 CVE-2026-43499，不写 boot、不熔断 KNOX，ROOT 只活到重启。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v3.7.2（2026-11-28）"
+        },
+        {
+          "label": "支持机型",
+          "value": "Galaxy S24 系列 SM-S92X0（中国 / 香港 / 台湾）"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2026-98260（One UI 9.0 / 6.1.162）与 CVE-2026-43499（6.1.145 及更早）"
+        },
+        {
+          "label": "前置条件",
+          "value": "免解锁 BL；需要 Shizuku"
+        },
+        {
+          "label": "权限时效",
+          "value": "单次开机，重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "NanoTurtle1145"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-3.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/NanoTurtle1145/root-my-s24/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/NanoTurtle1145/root-my-s24"
+        }
+      ]
+    },
+    {
+      "id": "honeclick",
+      "category_id": "5",
+      "name": "HOneClick（荣耀临时 ROOT）",
+      "official_url": "https://github.com/superboyyy/HOneClick/releases/latest",
+      "description": "面向荣耀设备的实验性临时 ROOT：通过 Shizuku 执行本地漏洞链，按 uname -r 自动选择 CVE-2026-98260 / 99491 后端，加载匹配的 SukiSU / KernelSU 模块，重启失效。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v2.0（2026-11-27）"
+        },
+        {
+          "label": "已验证",
+          "value": "荣耀 Magic9 Pro Max、Win2（内核 109 / 115 / 117）"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2026-98260 / CVE-2026-99491"
+        },
+        {
+          "label": "前置条件",
+          "value": "无线调试 + Shizuku；免解锁、不刷分区"
+        },
+        {
+          "label": "权限时效",
+          "value": "单次开机，重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "superboyyy"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，仓库未统一声明 License"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/superboyyy/HOneClick/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/superboyyy/HOneClick"
+        }
+      ]
+    },
+    {
+      "id": "timerroot",
+      "category_id": "5",
+      "name": "TimerRoot（CVE-2026-98260 前端壳）",
+      "official_url": "https://github.com/osamaassolimany-ui/TimerRoot",
+      "description": "CVE-2026-98260（POSIX CPU timer UAF）的 Android 前端：一键拿到 root shell 后 late-load KernelSU；仓库只含应用壳与 Shizuku 调用，不含漏洞利用本体，需自备对应内核的 exploit 二进制。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "仓库未发布 Release（以 main 分支为准）"
+        },
+        {
+          "label": "运行条件",
+          "value": "Android 12+ / arm64；Shizuku；已安装 KernelSU 管理器"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2026-98260（上游二进制针对 6.12.69-android16-6）"
+        },
+        {
+          "label": "前置条件",
+          "value": "仓库不含 exploit，须自行放入 assets/timer"
+        },
+        {
+          "label": "权限时效",
+          "value": "重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "osamaassolimany-ui"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "MIT，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/osamaassolimany-ui/TimerRoot"
+        }
+      ]
+    },
+    {
+      "id": "samtimer",
+      "category_id": "5",
+      "name": "SamTimer（三星 CVE-2026-98260 临时 ROOT）",
+      "official_url": "https://github.com/yoro1836/SamTimer",
+      "description": "围绕 CVE-2026-98260 timer 漏洞的三星一键 ROOT，搭配 KernelSU-Next 3.4.2 late-load，兼容三星 KDP / RKP / DEFEX；已在 SM-S921N（Exynos 2400，6.1.162，One UI 9）验证。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "仓库未发布 Release（需自行构建）"
+        },
+        {
+          "label": "验证机型",
+          "value": "SM-S921N（e1s，Exynos 2400）"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2026-98260"
+        },
+        {
+          "label": "Root 模块",
+          "value": "KernelSU-Next 3.4.2（android14-6.1，no-patch-text）"
+        },
+        {
+          "label": "前置条件",
+          "value": "Shizuku shell（uid 2000）"
+        },
+        {
+          "label": "权限时效",
+          "value": "per-boot，重启恢复"
+        },
+        {
+          "label": "作者",
+          "value": "yoro1836"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，仓库未声明 License"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/yoro1836/SamTimer"
+        }
+      ]
+    },
+    {
+      "id": "iqoo-temp-root",
+      "category_id": "5",
+      "name": "vivo / iQOO 临时 ROOT 工具箱（脚本版）",
+      "official_url": "https://github.com/hybLOVE/iqoo-temp-root",
+      "description": "vivo / iQOO 免解锁临时 ROOT 工具箱，提供 Termux 与 Windows PC 两套脚本，按机型自动推送载荷并临时加载 KernelSU；仓库只托管源码与脚本，APK、载荷 so 等二进制不在仓库内。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "以仓库发布说明为准"
+        },
+        {
+          "label": "支持机型",
+          "value": "iQOO Z10 Turbo / Z10 Turbo Pro / Z10 Turbo+ / iQOO 13 / Neo11 / Neo10 Pro+、vivo X200 等"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2026-43499"
+        },
+        {
+          "label": "提供形式",
+          "value": "Termux 脚本 / Windows PC 脚本（不含 APK）"
+        },
+        {
+          "label": "权限时效",
+          "value": "重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "hybLOVE"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，仓库未声明 License"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/hybLOVE/iqoo-temp-root"
+        }
+      ]
+    },
+    {
+      "id": "pd2426",
+      "category_id": "5",
+      "name": "PD2426 临时 ROOT（iQOO Neo10 Pro 专用）",
+      "official_url": "",
+      "description": "只适配 iQOO Neo10 Pro（设备代号 PD2426 / V2426A）的定向临时 ROOT：内核漏洞配合 Shizuku 拉起 KernelSU，免解 BL、不刷分区、不清数据，重启失效，自带软重启与日志面板。其他机型强行使用会 panic，仅在第三方站点见到转载，未见作者官方页。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v1.3"
+        },
+        {
+          "label": "安装包",
+          "value": "13.52 MB"
+        },
+        {
+          "label": "包名",
+          "value": "com.fujiang.pd2426root"
+        },
+        {
+          "label": "适配机型",
+          "value": "仅 iQOO Neo10 Pro（PD2426 / V2426A）"
+        },
+        {
+          "label": "前置条件",
+          "value": "Shizuku 授权"
+        },
+        {
+          "label": "来源",
+          "value": "第三方转载（未见作者官方渠道）"
+        }
+      ],
+      "links": [
+        {
+          "label": "第三方转载页（87G，非官方）",
+          "url": "https://www.87g.com/az/226785.html"
+        },
+        {
+          "label": "第三方转载页（3DM，非官方）",
+          "url": "https://shouyou.3dmgame.com/android/575619.html"
+        }
+      ]
+    },
+    {
+      "id": "plz110-temp-root",
+      "category_id": "5",
+      "name": "一加 15T 临时 ROOT（CVE-2026-64560 + KernelSU）",
+      "official_url": "https://github.com/feiguang-ai/plz110-6.12.69-cve-2026-64560-ksu/releases/latest",
+      "description": "针对一加 15T（PLZ110 / OP64DDL1，ColorOS 17，内核 6.12.69）的临时 ROOT 方案：用 CVE-2026-64560 取得 uid=0 后以 LKM 载入 KernelSU，不写分区、SELinux 保持 Enforcing、重启失效。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v0.1.0（2026-10-15）"
+        },
+        {
+          "label": "目标设备",
+          "value": "OnePlus 15T PLZ110 / OP64DDL1"
+        },
+        {
+          "label": "系统 / 内核",
+          "value": "ColorOS 17（CP2A.260605.016）；6.12.69-android16-6"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2026-64560"
+        },
+        {
+          "label": "权限时效",
+          "value": "per-boot，重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "feiguang-ai"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "Apache-2.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/feiguang-ai/plz110-6.12.69-cve-2026-64560-ksu/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/feiguang-ai/plz110-6.12.69-cve-2026-64560-ksu"
+        },
+        {
+          "label": "安全声明",
+          "url": "https://github.com/feiguang-ai/plz110-6.12.69-cve-2026-64560-ksu/blob/main/SECURITY.md"
+        }
+      ]
+    },
+    {
+      "id": "ghostlock",
+      "category_id": "5",
+      "name": "GhostLock（CVE-2026-43499 提权源码）",
+      "official_url": "https://github.com/JoinChang/ghostlock-oneplus",
+      "description": "CVE-2026-43499（futex PI UAF）的通用内核提权实现，运行时可自动识别内核版本并按机型偏移表匹配；已在一加 Ace 6T、一加 15、小米 17、一加 13、OPPO Pad 4 Pro 验证，取得临时 root 后可装 KernelSU。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "源码仓库（无 Release）"
+        },
+        {
+          "label": "已验证机型",
+          "value": "一加 Ace 6T（PLR110）、一加 15（CPH2745/2747/2749、PLK110）、小米 17、一加 13、OPPO Pad 4 Pro"
+        },
+        {
+          "label": "影响内核",
+          "value": "5.7 ~ 7.1；6.1.175 / 6.6.140 / 6.12.86 已修复"
+        },
+        {
+          "label": "提供形式",
+          "value": "C 源码，需自行编译"
+        },
+        {
+          "label": "权限时效",
+          "value": "临时 root + KernelSU，重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "JoinChang"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，仓库未声明 License"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/JoinChang/ghostlock-oneplus"
+        }
+      ]
+    },
+    {
+      "id": "dirtypiperoot",
+      "category_id": "5",
+      "name": "DirtyPipeRoot（Dirty Pipe 临时 ROOT）",
+      "official_url": "https://github.com/tiann/DirtyPipeRoot/releases/latest",
+      "description": "利用 Dirty Pipe（CVE-2022-0847）在 Android 上获取临时 root 的早期工具，由 KernelSU 作者 tiann 维护；只适用于尚未修补该漏洞的旧内核设备，仓库已归档。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v2.2（2022-11-29）"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 12 及使用 5.8+ 未修补内核的设备"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2022-0847（Dirty Pipe）"
+        },
+        {
+          "label": "权限时效",
+          "value": "临时 root，重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "tiann（KernelSU 作者）"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，仓库已归档，未声明 License"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/tiann/DirtyPipeRoot/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/tiann/DirtyPipeRoot"
+        }
+      ]
+    },
+    {
+      "id": "mtk-easy-su",
+      "category_id": "5",
+      "name": "Mtk Easy Su（联发科 mtk-su 图形化）",
+      "official_url": "https://github.com/JunioJsv/mtk-easy-su/releases/latest",
+      "description": "把联发科 mtk-su 临时 root 封装成一键操作的图形工具：在 MTK ARMv8 设备上建立 bootless 超级用户环境，配合 Magisk 使用；2020 年 3 月后的固件大多已封堵该漏洞。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v2.2.1（2025-03-21）"
+        },
+        {
+          "label": "适用设备",
+          "value": "联发科 ARMv8（64 位）且存在 mtk-su 漏洞"
+        },
+        {
+          "label": "原理",
+          "value": "mtk-su（作者 diplomatic）+ Magisk 18.1 环境"
+        },
+        {
+          "label": "权限时效",
+          "value": "临时 root，重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "JunioJsv（图形化封装）"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开，仓库未声明 License"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/JunioJsv/mtk-easy-su/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/JunioJsv/mtk-easy-su"
+        }
+      ]
+    },
+    {
+      "id": "automatedroot",
+      "category_id": "5",
+      "name": "AutomatedRoot（联发科 CVE-2020-0069 一键 root）",
+      "official_url": "https://github.com/R0rt1z2/AutomatedRoot/releases/latest",
+      "description": "针对联发科 CVE-2020-0069 的一键 root 脚本，自动识别芯片与系统版本、生成临时 root shell，可配合 SuperSU / Magisk 使用；适合旧款 MTK 设备，仓库已归档。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "v7.0（2022-01-05）"
+        },
+        {
+          "label": "适用设备",
+          "value": "存在 CVE-2020-0069 的联发科机型"
+        },
+        {
+          "label": "漏洞",
+          "value": "CVE-2020-0069（MTK-SU）"
+        },
+        {
+          "label": "提供形式",
+          "value": "PC 脚本"
+        },
+        {
+          "label": "权限时效",
+          "value": "临时 root，重启失效"
+        },
+        {
+          "label": "作者",
+          "value": "R0rt1z2"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-3.0，仓库已归档"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/R0rt1z2/AutomatedRoot/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/R0rt1z2/AutomatedRoot"
+        }
+      ]
+    },
+    {
+      "id": "awesome-temporary-root",
+      "category_id": "5",
+      "name": "awesome-temporary-root（临时 ROOT 资料索引）",
+      "official_url": "https://github.com/fynks/awesome-temporary-root",
+      "description": "锁定 Bootloader 设备上临时 ROOT 的资料索引：汇总 DirtyFrag、GhostLock 等漏洞的 loader、适配机型与可用模块，方便先查兼容性再选工具，本身不是提权程序。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "持续更新（2026-12-02）"
+        },
+        {
+          "label": "内容",
+          "value": "loader / 机型 / 模块清单"
+        },
+        {
+          "label": "性质",
+          "value": "资料索引，非提权工具"
+        },
+        {
+          "label": "作者",
+          "value": "fynks"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道"
+        },
+        {
+          "label": "开源情况",
+          "value": "MIT，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/fynks/awesome-temporary-root"
         }
       ]
     }
