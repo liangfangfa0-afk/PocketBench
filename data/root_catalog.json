@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "config_version": "1.3.6",
+  "config_version": "1.3.7",
   "updated_at": "2026-12-06",
   "categories": [
     {
@@ -2999,8 +2999,8 @@
     "telegram_link_label": "Telegram 频道"
   },
   "notice": {
-    "enabled": false,
-    "title": "",
+    "enabled": true,
+    "title": "资源专区使用须知",
     "content": ""
   }
 }

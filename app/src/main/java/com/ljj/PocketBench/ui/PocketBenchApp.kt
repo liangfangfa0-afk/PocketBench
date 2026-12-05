@@ -20,6 +20,14 @@ import com.ljj.PocketBench.catalog.ContributorsCatalogSpec
 import com.ljj.PocketBench.catalog.DeviceCatalogSpec
 import com.ljj.PocketBench.catalog.RootCatalogSpec
 import com.ljj.PocketBench.catalog.rememberCloudCatalog
+import com.ljj.PocketBench.resources.ResourceNoticeStore
+import com.itos.coui.backdrop.CouiBackdrop
+import com.itos.coui.checkbox.Checkbox
+import com.itos.coui.dialog.CouiDialogActionStyle
+import com.itos.coui.dialog.CouiDialogMaterial
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -161,6 +169,14 @@ fun PocketBenchApp(
     var globalSearchExpanded by rememberSaveable { mutableStateOf(false) }
     var globalSearchFocusPending by remember { mutableStateOf(false) }
     var resourceDetailReturnPage by rememberSaveable { mutableStateOf("rootResourcesCategory") }
+    var resourceNoticePending by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!ResourceNoticeStore.isAccepted(context) && currentPage == "rootResources") {
+            resourceNoticePending = true
+            currentPage = "home"
+            selectedTab = 0
+        }
+    }
     val uriHandler = LocalUriHandler.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val pageColors = CouiPageDefaults.themeColors()
@@ -220,6 +236,17 @@ fun PocketBenchApp(
         navigationForward = page != "home"
         currentPage = page
         selectedTab = tabIndexFor(page)
+    }
+
+    fun requestRootResources() {
+        tick()
+        if (ResourceNoticeStore.isAccepted(context)) {
+            navigationForward = selectedTab != 1
+            selectedTab = 1
+            currentPage = "rootResources"
+        } else {
+            resourceNoticePending = true
+        }
     }
 
     fun goBack() {
@@ -443,14 +470,14 @@ fun PocketBenchApp(
                         ),
                         selectedIndex = selectedTab,
                         onSelection = {
-                            tick()
-                            val previousTab = selectedTab
-                            navigationForward = it > previousTab
-                            selectedTab = it
-                            currentPage = when (it) {
-                                0 -> "home"
-                                1 -> "rootResources"
-                                else -> "settings"
+                            if (it == 1) {
+                                requestRootResources()
+                            } else {
+                                tick()
+                                val previousTab = selectedTab
+                                navigationForward = it > previousTab
+                                selectedTab = it
+                                currentPage = if (it == 0) "home" else "settings"
                             }
                         },
                     )
@@ -474,11 +501,7 @@ fun PocketBenchApp(
                         }
                         Item(
                             modifier = Modifier.weight(1f),
-                            onClick = {
-                                navigationForward = selectedTab > 1
-                                selectedTab = 1
-                                currentPage = "rootResources"
-                            },
+                            onClick = { requestRootResources() },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             icon = { Image(CouiIcons.Filled.CloudData, contentDescription = "资源专区") },
                         ) {
@@ -618,6 +641,34 @@ fun PocketBenchApp(
             CouiDialogDefaults.material(dark)
         } else {
             null
+        }
+        if (resourceNoticePending) {
+            RootResourcesNoticeDialog(
+                visible = true,
+                dark = dark,
+                material = dialogMaterial,
+                backdrop = backdrop,
+                onAgree = {
+                    tick()
+                    ResourceNoticeStore.accept(context)
+                    resourceNoticePending = false
+                    navigationForward = true
+                    selectedTab = 1
+                    currentPage = "rootResources"
+                },
+                onDecline = {
+                    tick()
+                    resourceNoticePending = false
+                },
+                onSkip = {
+                    tick()
+                    ResourceNoticeStore.accept(context)
+                    resourceNoticePending = false
+                    navigationForward = true
+                    selectedTab = 1
+                    currentPage = "rootResources"
+                },
+            )
         }
         InputDialog(
             value = catalogSearchFallbackValue,
@@ -2148,8 +2199,8 @@ private fun OpenSourcePage(onOpenPocketBench: () -> Unit, onOpenCoui: () -> Unit
         Item(onClick = onOpenCoui, summary = { Text(text = "ItosEO/COUI-Kit · 官方源码、许可与更新记录", kind = CouiTextKind.ItemSummary) }) { Text(text = "COUI-Kit 官方开源仓库", kind = CouiTextKind.ItemTitle) }
         Item(onClick = onOpenCouiDocs, summary = { Text(text = "Group、Item、Dialog、SingleChoiceDialog、NavigationBar、Switch、InputDialog 等组件 API", kind = CouiTextKind.ItemSummary) }) { Text(text = "COUI 官方组件文档", kind = CouiTextKind.ItemTitle) }
     }
-    Group(title = "官方依赖引用", footer = "以下版本与 PocketBench 当前 Gradle 配置保持一致。COUI-Kit 0.0.1-alpha21 通过 JitPack 分发，仓库坐标为 com.github.itoseo.coui-kit。") {
-        Item { Text(text = "dependencies {\n    implementation(\"com.github.itoseo.coui-kit:coui:0.0.1-alpha21\")\n    implementation(\"com.github.itoseo.coui-kit:coui-icons:0.0.1-alpha21\")\n}", kind = CouiTextKind.ItemSummary) }
+    Group(title = "官方依赖引用", footer = "以下版本与 PocketBench 当前 Gradle 配置保持一致。COUI-Kit 0.0.1-alpha25 通过 JitPack 分发，仓库坐标为 com.github.itoseo.coui-kit。") {
+        Item { Text(text = "dependencies {\n    implementation(\"com.github.itoseo.coui-kit:coui:0.0.1-alpha25\")\n    implementation(\"com.github.itoseo.coui-kit:coui-icons:0.0.1-alpha25\")\n}", kind = CouiTextKind.ItemSummary) }
     }
     Group(title = "官方示例 · Group + Item", footer = "按 COUI-Kit 官方 docs/components/group.md 与 item.md 示例结构：先读取 CouiPageDefaults.themeColors()，再组合 Group、Item 与 COUI Text。") {
         Item { Text(text = "@Composable\nfun SettingsGroupExample(\n    modifier: Modifier = Modifier,\n    groupTitle: String,\n    rowTitle: String,\n    footerText: String,\n    onRowClick: () -> Unit,\n) {\n    val colors = CouiPageDefaults.themeColors()\n    Group(\n        modifier = modifier,\n        title = groupTitle,\n        footer = footerText,\n        colors = colors,\n    ) {\n        Item(onClick = onRowClick) {\n            Text(\n                text = rowTitle,\n                kind = CouiTextKind.ItemTitle,\n                color = colors.title,\n            )\n        }\n    }\n}", kind = CouiTextKind.ItemSummary) }
@@ -2985,3 +3036,72 @@ private fun RootResourcesDetailPage(resourceId: String) {
     }
 }
 
+
+@Composable
+private fun RootResourcesNoticeDialog(
+    visible: Boolean,
+    dark: Boolean,
+    material: CouiDialogMaterial?,
+    backdrop: CouiBackdrop?,
+    onAgree: () -> Unit,
+    onDecline: () -> Unit,
+    onSkip: () -> Unit,
+) {
+    val state = rememberCloudCatalog(RootCatalogSpec)
+    val data = state.payload?.parsed ?: JSONObject()
+    val notice = data.optJSONObject("notice")
+    val enabled = notice?.optBoolean("enabled", true) ?: true
+    if (!enabled) {
+        LaunchedEffect(Unit) { onSkip() }
+        return
+    }
+    val title = notice?.optString("title")?.trim().orEmpty().ifBlank { "资源专区使用须知" }
+    val content = notice?.optString("content")?.trim().orEmpty().ifBlank {
+        "使用前请阅读并确认相关说明；勾选“我已同意”后进入资源专区。"
+    }
+    var checked by remember { mutableStateOf(false) }
+    Dialog(
+        visible = visible,
+        onDismissRequest = onDecline,
+        dark = dark,
+        title = title,
+        message = content,
+        confirmAction = CouiDialogAction(
+            text = "同意并进入",
+            onClick = { if (checked) onAgree() },
+            enabled = checked,
+            style = CouiDialogActionStyle.Primary,
+        ),
+        dismissAction = CouiDialogAction(
+            text = "不同意",
+            onClick = onDecline,
+        ),
+        material = material,
+        backdrop = backdrop,
+        themeTint = Color.Transparent,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = CouiDialogDefaults.contentPadding)
+                .clip(CouiShape(12.dp))
+                .toggleable(
+                    value = checked,
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    role = Role.Checkbox,
+                    onValueChange = { checked = it },
+                )
+                .padding(vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = "我已同意",
+                kind = CouiTextKind.ItemTitle,
+                modifier = Modifier.weight(1f),
+            )
+            Checkbox(checked = checked)
+        }
+    }
+}
