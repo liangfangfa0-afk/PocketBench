@@ -91,6 +91,7 @@ private fun CouiThemeHost(controller: LiveUpdateController, deviceMonitor: Devic
                 else permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             },
             onOpenPromotionSettings = { controller.openPromotionSettings(activity) },
+            onExitApp = { activity.finishAndRemoveTask() },
             themeMode = themeMode,
             onThemeModeChange = { mode ->
                 themeMode = mode

@@ -20,6 +20,7 @@ import com.ljj.PocketBench.catalog.ContributorsCatalogSpec
 import com.ljj.PocketBench.catalog.DeviceCatalogSpec
 import com.ljj.PocketBench.catalog.RootCatalogSpec
 import com.ljj.PocketBench.catalog.rememberCloudCatalog
+import com.ljj.PocketBench.resources.AppAgreementStore
 import com.ljj.PocketBench.resources.ResourceNoticeStore
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.checkbox.Checkbox
@@ -130,6 +131,7 @@ fun PocketBenchApp(
     onStart: () -> Unit,
     onOpenPromotionSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    onExitApp: () -> Unit,
     themeMode: String,
     onThemeModeChange: (String) -> Unit,
 ) {
@@ -138,24 +140,29 @@ fun PocketBenchApp(
     var navigationForward by remember { mutableStateOf(true) }
     var returnPage by rememberSaveable { mutableStateOf("home") }
     val context = LocalContext.current
-    LaunchedEffect(context) {
-        withContext(Dispatchers.IO) { CloudCatalogStore.cleanupLegacy(context) }
+    var startupAgreementAccepted by remember {
+        mutableStateOf(AppAgreementStore.isAccepted(context))
     }
-    LaunchedEffect(context) {
+    LaunchedEffect(context, startupAgreementAccepted) {
+        if (!startupAgreementAccepted) return@LaunchedEffect
+        withContext(Dispatchers.IO) { CloudCatalogStore.cleanupLegacy(context) }
+        if (!ResourceNoticeStore.isAccepted(context)) ResourceNoticeStore.accept(context)
         AnnouncementSession.start(context)
     }
     var announcementVisible by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(AnnouncementSession.startupPending) {
-        if (AnnouncementSession.startupPending) announcementVisible = true
+    LaunchedEffect(AnnouncementSession.startupPending, startupAgreementAccepted) {
+        if (startupAgreementAccepted && AnnouncementSession.startupPending) announcementVisible = true
     }
     val updateState = AppUpdateSession.state
     var updateDialogVisible by rememberSaveable { mutableStateOf(false) }
     val currentUpdateVersionCode = remember(context) { AppUpdateRepository.currentVersionCode(context) }
-    LaunchedEffect(context) {
-        AppUpdateSession.checkOnLaunch(context)
+    LaunchedEffect(context, startupAgreementAccepted) {
+        if (startupAgreementAccepted) AppUpdateSession.checkOnLaunch(context)
     }
-    LaunchedEffect(updateState, announcementVisible, AnnouncementSession.loading) {
-        if (updateState is AppUpdateState.Available && !announcementVisible && !AnnouncementSession.loading) {
+    LaunchedEffect(updateState, announcementVisible, AnnouncementSession.loading, startupAgreementAccepted) {
+        if (startupAgreementAccepted && updateState is AppUpdateState.Available &&
+            !announcementVisible && !AnnouncementSession.loading
+        ) {
             updateDialogVisible = true
         }
     }
@@ -670,6 +677,32 @@ fun PocketBenchApp(
                 },
             )
         }
+        if (!startupAgreementAccepted) {
+            StartupAgreementDialog(
+                visible = true,
+                dark = dark,
+                material = dialogMaterial,
+                backdrop = backdrop,
+                onAgree = {
+                    tick()
+                    AppAgreementStore.accept(context)
+                    ResourceNoticeStore.accept(context)
+                    resourceNoticePending = false
+                    startupAgreementAccepted = true
+                },
+                onExit = {
+                    tick()
+                    onExitApp()
+                },
+                onSkip = {
+                    tick()
+                    AppAgreementStore.accept(context)
+                    ResourceNoticeStore.accept(context)
+                    resourceNoticePending = false
+                    startupAgreementAccepted = true
+                },
+            )
+        }
         InputDialog(
             value = catalogSearchFallbackValue,
             onValueChange = { catalogSearchFallbackValue = it },
@@ -696,7 +729,7 @@ fun PocketBenchApp(
             themeTint = Color.Transparent,
         )
         LoadingDialog(
-            visible = AnnouncementSession.loading,
+            visible = startupAgreementAccepted && AnnouncementSession.loading,
             message = "正在获取云端公告",
             onDismissRequest = null,
             dark = dark,
@@ -706,7 +739,7 @@ fun PocketBenchApp(
         )
 
         Dialog(
-            visible = announcementVisible && !AnnouncementSession.loading,
+            visible = startupAgreementAccepted && announcementVisible && !AnnouncementSession.loading,
             onDismissRequest = {},
             dark = dark,
             title = AnnouncementSession.announcement?.title ?: "PocketBench 公告",
@@ -727,7 +760,7 @@ fun PocketBenchApp(
         val updateLoading = updateState is AppUpdateState.Checking ||
             updateState is AppUpdateState.Downloading ||
             updateState is AppUpdateState.Verifying
-        if (updateLoading && !AnnouncementSession.loading && !announcementVisible) {
+        if (startupAgreementAccepted && updateLoading && !AnnouncementSession.loading && !announcementVisible) {
             val message = when (val current = updateState) {
                 is AppUpdateState.Checking -> "正在检查云端更新"
                 is AppUpdateState.Downloading ->
@@ -3104,4 +3137,47 @@ private fun RootResourcesNoticeDialog(
             Checkbox(checked = checked)
         }
     }
+}
+
+@Composable
+private fun StartupAgreementDialog(
+    visible: Boolean,
+    dark: Boolean,
+    material: CouiDialogMaterial?,
+    backdrop: CouiBackdrop?,
+    onAgree: () -> Unit,
+    onExit: () -> Unit,
+    onSkip: () -> Unit,
+) {
+    val state = rememberCloudCatalog(RootCatalogSpec)
+    val data = state.payload?.parsed ?: JSONObject()
+    val agreement = data.optJSONObject("startup_agreement")
+    val enabled = agreement?.optBoolean("enabled", true) ?: true
+    if (!enabled) {
+        LaunchedEffect(Unit) { onSkip() }
+        return
+    }
+    val title = agreement?.optString("title")?.trim().orEmpty().ifBlank { "资源统一协议" }
+    val content = agreement?.optString("content")?.trim().orEmpty().ifBlank {
+        "首次使用请阅读并同意相关服务条款。"
+    }
+    Dialog(
+        visible = visible,
+        onDismissRequest = onExit,
+        dark = dark,
+        title = title,
+        message = content,
+        confirmAction = CouiDialogAction(
+            text = "同意",
+            onClick = onAgree,
+            style = CouiDialogActionStyle.Primary,
+        ),
+        dismissAction = CouiDialogAction(
+            text = "退出应用",
+            onClick = onExit,
+        ),
+        material = material,
+        backdrop = backdrop,
+        themeTint = Color.Transparent,
+    )
 }
