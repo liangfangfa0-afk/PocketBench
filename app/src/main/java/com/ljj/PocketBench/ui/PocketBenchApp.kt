@@ -146,7 +146,6 @@ fun PocketBenchApp(
     LaunchedEffect(context, startupAgreementAccepted) {
         if (!startupAgreementAccepted) return@LaunchedEffect
         withContext(Dispatchers.IO) { CloudCatalogStore.cleanupLegacy(context) }
-        if (!ResourceNoticeStore.isAccepted(context)) ResourceNoticeStore.accept(context)
         AnnouncementSession.start(context)
     }
     var announcementVisible by rememberSaveable { mutableStateOf(false) }
@@ -686,7 +685,6 @@ fun PocketBenchApp(
                 onAgree = {
                     tick()
                     AppAgreementStore.accept(context)
-                    ResourceNoticeStore.accept(context)
                     resourceNoticePending = false
                     startupAgreementAccepted = true
                 },
@@ -697,7 +695,6 @@ fun PocketBenchApp(
                 onSkip = {
                     tick()
                     AppAgreementStore.accept(context)
-                    ResourceNoticeStore.accept(context)
                     resourceNoticePending = false
                     startupAgreementAccepted = true
                 },
