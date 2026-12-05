@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "config_version": "2026.12.06.29.1",
+  "config_version": "2026.12.06.29.2",
   "updated_at": "2026-12-06",
   "id": "pocketbench-1.0.0.29",
   "title": "PocketBench 更新公告",
   "content": "1.0.0.29\n更新公告\n【优化】优化了公告云端拉取的逻辑\n【新增】新增弹窗协议 用户进入资源专区同意协议方可进入\n【修复】修复了安卓实况通知返回重新读取公告的问题\n【修复】修复了资源专区本地编码分类异常的问题\n【优化】提升应用整体稳定性\n1.0.0.28\n更新公告\n【重构】 重构了首页的界面以及 UI\n【优化】 优化应用 提升稳定性\n【说明】此应用内的一切内容（包括但不限于）均为本人开发  禁止用于任何违法的行为",
   "enabled": true,
-  "min_version_code": 29,
+  "min_version_code": 0,
   "max_version_code": 999999,
   "once_per_process": true
 }
