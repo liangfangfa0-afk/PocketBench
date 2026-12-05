@@ -883,11 +883,11 @@ private fun HomePage(
     val rootStatusText = if (deviceMonitor.rootGranted) "已授权" else "未授权"
 
     Group(
+        modifier = Modifier.clip(CouiShape(20.dp)),
         title = "本机状态",
-        footer = "数据来自 Android 系统公开接口；进入设备信息可查看完整参数。",
+        footer = "只读展示，整张卡片不可点击；数据来自 Android 系统公开接口。",
     ) {
         Item(
-            onClick = { tick(); onOpenDeviceMonitor() },
             icon = { PageItemIcon(CouiIcons.Filled.Phone, PageIconBlue) },
             iconSize = 26.dp,
             summary = {
@@ -919,15 +919,12 @@ private fun HomePage(
         ) {
             Text(text = "ROOT 状态", kind = CouiTextKind.ItemTitle)
         }
-        Item(
-            onClick = { tick(); onOpenMyAdaptation() },
-            icon = { PageItemIcon(CouiIcons.Filled.AppUpdate, PageIconOrange) },
-            iconSize = 26.dp,
-            summary = { Text(text = "自动匹配当前机型与推送批次", kind = CouiTextKind.ItemSummary) },
-            trailing = { Text(text = "查询", kind = CouiTextKind.ItemSummary) },
-        ) {
-            Text(text = "本机适配", kind = CouiTextKind.ItemTitle)
-        }
+    }
+
+    Group(
+        modifier = Modifier.clip(CouiShape(20.dp)),
+        title = "开发者与贡献人员",
+    ) {
         Item(
             onClick = { tick(); onOpenAuthor() },
             icon = { PageItemIcon(CouiIcons.Filled.Info, PageIconBlue) },
@@ -935,7 +932,7 @@ private fun HomePage(
             summary = { Text(text = "LJJ 的酷安主页", kind = CouiTextKind.ItemSummary) },
             trailing = { Text(text = "前往", kind = CouiTextKind.ItemSummary) },
         ) {
-            Text(text = "前往作者主页", kind = CouiTextKind.ItemTitle)
+            Text(text = "作者主页", kind = CouiTextKind.ItemTitle)
         }
         Item(
             onClick = { tick(); onOpenContributors() },
@@ -948,20 +945,49 @@ private fun HomePage(
         }
     }
 
+    Group(
+        modifier = Modifier.clip(CouiShape(20.dp)),
+        title = "实况通知",
+        footer = "通知内容、状态栏展示和实况通知呈现由 Android 系统处理。",
+    ) {
+        Item(
+            onClick = { tick(); onOpenLiveUpdate() },
+            icon = { PageItemIcon(CouiIcons.Filled.Bell, PageIconBlue) },
+            iconSize = 26.dp,
+            trailing = {
+                Switch(
+                    checked = controller.isRunning,
+                    onCheckedChange = { enabled ->
+                        tick()
+                        if (enabled) onStart() else controller.stop()
+                    },
+                )
+            },
+        ) {
+            Text(text = "实况通知", kind = CouiTextKind.ItemTitle)
+        }
+    }
+
+    Text(
+        text = "常用入口",
+        kind = CouiTextKind.GroupFooter,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp),
+    )
+
     val shortcuts = listOf(
         HomeShortcut("设备信息", CouiIcons.Filled.Phone, PageIconBlue) { tick(); onOpenDeviceMonitor() },
         HomeShortcut("厂商机型", CouiIcons.Filled.Grid, PageIconGreen) { tick(); onOpenDeviceCatalog() },
         HomeShortcut("适配名单", CouiIcons.Filled.AppUpdate, PageIconPurple) { tick(); onOpenAdaptationHub() },
         HomeShortcut("系统官网", CouiIcons.Filled.BookOpen, PageIconOrange) { tick(); onOpenSystemWebsites() },
     )
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         shortcuts.chunked(2).forEach { rowEntries ->
             Row(
-                horizontalArrangement = Arrangement.spacedBy(0.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 rowEntries.forEach { shortcut ->
-                    Group(modifier = Modifier.weight(1f).aspectRatio(1f).clip(CouiShape(20.dp))) {
+                    Group(modifier = Modifier.weight(1f).height(108.dp).clip(CouiShape(20.dp))) {
                         Item(
                             modifier = Modifier.weight(1f),
                             onClick = shortcut.onClick,
@@ -985,36 +1011,9 @@ private fun HomePage(
                     }
                 }
                 if (rowEntries.size == 1) {
-                    Spacer(Modifier.weight(1f).aspectRatio(1f))
+                    Spacer(Modifier.weight(1f).height(108.dp))
                 }
             }
-        }
-    }
-    Text(
-        text = "常用入口",
-        kind = CouiTextKind.GroupFooter,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp),
-    )
-
-    Group(
-        title = "实况通知",
-        footer = "通知内容、状态栏展示和实况通知呈现由 Android 系统处理。",
-    ) {
-        Item(
-            onClick = { tick(); onOpenLiveUpdate() },
-            icon = { PageItemIcon(CouiIcons.Filled.Bell, PageIconBlue) },
-            iconSize = 26.dp,
-            trailing = {
-                Switch(
-                    checked = controller.isRunning,
-                    onCheckedChange = { enabled ->
-                        tick()
-                        if (enabled) onStart() else controller.stop()
-                    },
-                )
-            },
-        ) {
-            Text(text = "实况通知", kind = CouiTextKind.ItemTitle)
         }
     }
 }
@@ -2729,14 +2728,14 @@ private fun RootResourcesHomePage(
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             entries.chunked(2).forEach { rowEntries ->
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(0.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     rowEntries.forEach { (id, title) ->
-                        Group(modifier = Modifier.weight(1f).aspectRatio(1f).clip(CouiShape(20.dp))) {
+                        Group(modifier = Modifier.weight(1f).height(108.dp).clip(CouiShape(20.dp))) {
                             Item(
                                 modifier = Modifier.weight(1f),
                                 onClick = {
@@ -2754,7 +2753,7 @@ private fun RootResourcesHomePage(
                         }
                     }
                     if (rowEntries.size == 1) {
-                        Spacer(modifier = Modifier.weight(1f).aspectRatio(1f))
+                        Spacer(modifier = Modifier.weight(1f).height(108.dp))
                     }
                 }
             }
