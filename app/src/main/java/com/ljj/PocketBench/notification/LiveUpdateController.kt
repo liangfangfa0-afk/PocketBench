@@ -127,7 +127,9 @@ class LiveUpdateController(context: Context) {
         val openAppIntent = PendingIntent.getActivity(
             appContext,
             REQUEST_OPEN,
-            Intent(appContext, MainActivity::class.java),
+            Intent(appContext, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val stopIntent = PendingIntent.getBroadcast(

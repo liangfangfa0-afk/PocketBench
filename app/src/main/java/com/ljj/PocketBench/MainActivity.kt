@@ -32,8 +32,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 任务被从最近任务划掉后再次打开：重新走一次云端公告
-        if (savedInstanceState == null) AnnouncementSession.resetForNewTask()
+        // 仅冷启动或任务被划掉后重新打开时重置公告；通知/流体云回到已有任务不重复拉取
+        if (savedInstanceState == null && isTaskRoot) AnnouncementSession.resetForNewTask()
         liveUpdateController = LiveUpdateController(applicationContext)
         deviceMonitorController = DeviceMonitorController(applicationContext)
         setContent { CouiThemeHost(liveUpdateController, deviceMonitorController) }
