@@ -190,7 +190,7 @@ fun PocketBenchApp(
     } else {
         null
     }
-    val isSubPage = currentPage in setOf("search", "live", "device", "root", "contributors", "systemWebsites", "opensource", "coloros", "harmony", "originos", "myAdaptation", "adaptationHub", "deviceCatalog", "deviceCatalogVendor", "deviceCatalogSeries", "deviceCatalogProduct", "adaptation_coloros", "adaptation_harmony", "adaptation_originos", "adaptation_xiaomi", "adaptation_honor", "adaptation_apple", "rootResourcesCategory", "rootResourcesDetail", "rootResourcesNotice")
+    val isSubPage = currentPage in setOf("search", "live", "device", "root", "contributors", "systemWebsites", "opensource", "coloros", "harmony", "originos", "myAdaptation", "adaptationHub", "deviceCatalog", "deviceCatalogVendor", "deviceCatalogSeries", "deviceCatalogProduct", "adaptation_coloros", "adaptation_harmony", "adaptation_originos", "adaptation_xiaomi", "adaptation_honor", "adaptation_apple", "rootResourcesCategory", "rootResourcesDetail")
 
     fun tabIndexFor(page: String): Int = when (page) {
         "rootResources" -> 1
@@ -236,7 +236,7 @@ fun PocketBenchApp(
             currentPage = returnPage
             returnPage = "home"
             catalogBackStack = emptyList()
-        } else if (currentPage == "rootResourcesCategory" || currentPage == "rootResourcesNotice") {
+        } else if (currentPage == "rootResourcesCategory") {
             currentPage = "rootResources"
             catalogBackStack = emptyList()
         } else {
@@ -291,7 +291,6 @@ fun PocketBenchApp(
                         "rootResources" -> "资源专区"
                         "rootResourcesCategory" -> "资源列表"
                         "rootResourcesDetail" -> "资源详情"
-                        "rootResourcesNotice" -> "使用须知"
                         "adaptation_coloros" -> "ColorOS 17"
                         "adaptation_harmony" -> "HarmonyOS 7"
                         "adaptation_originos" -> "OriginOS 7"
@@ -573,10 +572,9 @@ fun PocketBenchApp(
                     "deviceCatalogVendor" -> DeviceCatalogVendorPage(vendorId = selectedCatalogVendor, query = catalogSearchQuery, onOpenSeries = { selectedCatalogSeries = it; navigate("deviceCatalogSeries") })
                     "deviceCatalogSeries" -> DeviceCatalogSeriesPage(vendorId = selectedCatalogVendor, seriesName = selectedCatalogSeries, query = catalogSearchQuery, onOpenProduct = { selectedCatalogProduct = it; navigate("deviceCatalogProduct") })
                     "deviceCatalogProduct" -> DeviceCatalogProductPage(productId = selectedCatalogProduct)
-                    "rootResources" -> RootResourcesHomePage(onOpenCategory = { selectedRootCategory = it; navigate("rootResourcesCategory") }, onOpenNotice = { navigate("rootResourcesNotice") })
+                    "rootResources" -> RootResourcesHomePage(onOpenCategory = { selectedRootCategory = it; navigate("rootResourcesCategory") })
                     "rootResourcesCategory" -> RootResourcesCategoryPage(categoryId = selectedRootCategory, onOpenResource = { id -> resourceDetailReturnPage = "rootResourcesCategory"; selectedRootResource = id; navigate("rootResourcesDetail") })
                     "rootResourcesDetail" -> RootResourcesDetailPage(resourceId = selectedRootResource)
-                    "rootResourcesNotice" -> RootResourcesNoticePage()
                     "adaptation_coloros" -> ColorOsAdaptationPage(onOpenOfficial = { uriHandler.openUri("https://www.coloros.com/upgrade/") })
                     "adaptation_harmony" -> HarmonyAdaptationPage(onOpenOfficial = { uriHandler.openUri("https://consumer.huawei.com/cn/support/harmonyos/models-7/") })
                     "adaptation_originos" -> OriginOsAdaptationPage(onOpenOfficial = { uriHandler.openUri("https://www.vivo.com.cn/originos/") })
@@ -2716,14 +2714,15 @@ private fun SettingsStatusItem(
 @Composable
 private fun RootResourcesHomePage(
     onOpenCategory: (String) -> Unit,
-    onOpenNotice: () -> Unit,
 ) {
     RootCatalogData { data ->
         val categories = data.optJSONArray("categories") ?: JSONArray()
         val entries = (0 until categories.length()).mapNotNull { index ->
             categories.optJSONObject(index)?.let { category ->
                 category.optString("id").takeIf(String::isNotBlank)?.let { id ->
-                    id to category.optString("name").ifBlank { "资源入口 $id" }
+                    val fallback = rootUiText(data, "entry_fallback_template", "资源入口 {id}")
+                        .replace("{id}", id)
+                    id to category.optString("name").ifBlank { fallback }
                 }
             }
         }
@@ -2738,9 +2737,7 @@ private fun RootResourcesHomePage(
                         Group(modifier = Modifier.weight(1f).height(108.dp).clip(CouiShape(20.dp))) {
                             Item(
                                 modifier = Modifier.weight(1f),
-                                onClick = {
-                                    if (id == "4") onOpenNotice() else onOpenCategory(id)
-                                },
+                                onClick = { onOpenCategory(id) },
                                 contentPadding = PaddingValues(8.dp),
                             ) {
                                 Text(
@@ -2758,7 +2755,7 @@ private fun RootResourcesHomePage(
                 }
             }
             Text(
-                text = "仅提供资源信息与来源索引；所有条目以作者发布页为准。",
+                text = rootUiText(data, "home_footer", "仅提供资源信息与来源索引；所有条目以作者发布页为准。"),
                 kind = CouiTextKind.GroupFooter,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp),
             )
@@ -2769,14 +2766,58 @@ private fun RootResourcesHomePage(
 @Composable
 private fun RootCatalogData(content: @Composable (JSONObject) -> Unit) {
     val state = rememberCloudCatalog(RootCatalogSpec)
-    CatalogStatusGroup(title = "云端索引", action = "刷新资源索引", state = state)
-    content(state.payload?.parsed ?: JSONObject())
+    val data = state.payload?.parsed ?: JSONObject()
+    CatalogStatusGroup(
+        title = rootUiText(data, "catalog_title", "云端索引"),
+        action = rootUiText(data, "catalog_action", "刷新资源索引"),
+        state = state,
+    )
+    content(data)
 }
 
-private fun rootResourceSummary(item: JSONObject): String {
+private fun rootUiText(data: JSONObject, key: String, fallback: String): String =
+    data.optJSONObject("ui")?.optString(key)?.trim()?.takeIf { it.isNotBlank() } ?: fallback
+
+private fun rootUiList(data: JSONObject, key: String, fallback: List<String>): List<String> {
+    val array = data.optJSONObject("ui")?.optJSONArray(key) ?: return fallback
+    val values = buildList {
+        for (index in 0 until array.length()) {
+            val value = array.optString(index).trim()
+            if (value.isNotBlank()) add(value)
+        }
+    }
+    return values.ifEmpty { fallback }
+}
+
+private fun rootUiLegacyFields(data: JSONObject): List<Pair<String, String>> {
+    val fallback = listOf(
+        "版本" to "version",
+        "文件大小" to "size",
+        "适用内核" to "kernel",
+        "Android 版本" to "android",
+        "SHA-256" to "sha256",
+        "签名指纹" to "signature",
+    )
+    val array = data.optJSONObject("ui")?.optJSONArray("legacy_fields") ?: return fallback
+    val fields = buildList {
+        for (index in 0 until array.length()) {
+            val field = array.optJSONObject(index) ?: continue
+            val label = field.optString("label").trim()
+            val key = field.optString("key").trim()
+            if (label.isNotBlank() && key.isNotBlank()) add(label to key)
+        }
+    }
+    return fields.ifEmpty { fallback }
+}
+
+private fun rootResourceSummary(item: JSONObject, data: JSONObject): String {
     val info = item.optJSONArray("info")
     if (info != null) {
-        val preferred = listOf("版本", "作者", "提供者", "适用系统", "适用内核")
+        val preferred = rootUiList(
+            data,
+            "summary_fields",
+            listOf("版本", "作者", "提供者", "适用系统", "适用内核"),
+        )
         val values = buildList {
             for (label in preferred) {
                 for (index in 0 until info.length()) {
@@ -2791,8 +2832,9 @@ private fun rootResourceSummary(item: JSONObject): String {
         if (values.isNotEmpty()) return values.joinToString(" · ")
     }
     val description = item.optString("description").replace('\n', ' ').trim()
+    val fallback = rootUiText(data, "summary_fallback", "查看说明与官方入口")
     return description.take(72).let { if (description.length > 72) "$it…" else it }
-        .ifBlank { "查看说明与官方入口" }
+        .ifBlank { fallback }
 }
 
 @Composable
@@ -2808,26 +2850,42 @@ private fun RootResourcesCategoryPage(
         val resources = data.optJSONArray("resources") ?: JSONArray()
         val entries = (0 until resources.length()).mapNotNull { resources.optJSONObject(it) }
             .filter { it.optString("category_id") == categoryId }
+        val categoryFallback = rootUiText(data, "category_fallback_template", "分类 {id}")
+            .replace("{id}", categoryId)
+        val categoryTitle = category?.optString("name").orEmpty().ifBlank { categoryFallback }
         if (entries.isEmpty()) {
             Group(
-                title = category?.optString("name").orEmpty().ifBlank { "分类 $categoryId" },
-                footer = "共 0 项索引记录",
+                title = categoryTitle,
+                footer = rootUiText(data, "empty_category_footer", "共 0 项索引记录"),
             ) {
-                Item { Text(text = "该分类暂时没有资源条目。", kind = CouiTextKind.ItemSummary) }
+                Item {
+                    Text(
+                        text = rootUiText(data, "empty_category_text", "该分类暂时没有资源条目。"),
+                        kind = CouiTextKind.ItemSummary,
+                    )
+                }
             }
         } else {
+            val footerTemplate = rootUiText(
+                data,
+                "category_footer_template",
+                "共 {count} 项索引 · 仅提供说明与官方入口，不在应用内下载或执行模块。",
+            )
             Group(
-                title = category?.optString("name").orEmpty().ifBlank { "分类 $categoryId" },
-                footer = "共 ${entries.size} 项索引 · 仅提供说明与官方入口，不在应用内下载或执行模块。",
+                title = categoryTitle,
+                footer = footerTemplate.replace("{count}", entries.size.toString()),
             ) {
                 entries.forEach { item ->
                     Item(
                         onClick = { tick(); onOpenResource(item.optString("id")) },
                         icon = { PageItemIcon(CouiIcons.Filled.CloudData, PageIconBlue) },
                         iconSize = 26.dp,
-                        summary = { Text(text = rootResourceSummary(item), kind = CouiTextKind.ItemSummary) },
+                        summary = { Text(text = rootResourceSummary(item, data), kind = CouiTextKind.ItemSummary) },
                     ) {
-                        Text(text = item.optString("name").ifBlank { "未命名资源" }, kind = CouiTextKind.ItemTitle)
+                        Text(
+                            text = item.optString("name").ifBlank { rootUiText(data, "unnamed_resource_fallback", "未命名资源") },
+                            kind = CouiTextKind.ItemTitle,
+                        )
                     }
                 }
             }
@@ -2843,10 +2901,24 @@ private fun RootResourcesDetailPage(resourceId: String) {
         val item = (0 until resources.length()).mapNotNull { resources.optJSONObject(it) }
             .firstOrNull { it.optString("id") == resourceId }
         if (item == null) {
-            Group(title = "资源详情") { Item { Text(text = "该条目不存在或已从云端目录移除。", kind = CouiTextKind.ItemSummary) } }
+            Group(title = rootUiText(data, "detail_title", "资源详情")) {
+                Item {
+                    Text(
+                        text = rootUiText(data, "missing_resource_text", "该条目不存在或已从云端目录移除。"),
+                        kind = CouiTextKind.ItemSummary,
+                    )
+                }
+            }
         } else {
             Group {
-                Item { Text(text = item.optString("name").ifBlank { "资源详情" }, kind = CouiTextKind.ItemTitle) }
+                Item {
+                    Text(
+                        text = item.optString("name").ifBlank {
+                            rootUiText(data, "detail_name_fallback", "资源详情")
+                        },
+                        kind = CouiTextKind.ItemTitle,
+                    )
+                }
                 val info = item.optJSONArray("info")
                 if (info != null) {
                     for (index in 0 until info.length()) {
@@ -2858,15 +2930,7 @@ private fun RootResourcesDetailPage(resourceId: String) {
                         }
                     }
                 } else {
-                    val legacyFields = listOf(
-                        "版本" to "version",
-                        "文件大小" to "size",
-                        "适用内核" to "kernel",
-                        "Android 版本" to "android",
-                        "SHA-256" to "sha256",
-                        "签名指纹" to "signature",
-                    )
-                    legacyFields.forEach { (label, key) ->
+                    rootUiLegacyFields(data).forEach { (label, key) ->
                         val value = item.optString(key)
                         if (value.isNotBlank()) Item {
                             Text(text = "$label：$value", kind = CouiTextKind.ItemSummary)
@@ -2879,29 +2943,41 @@ private fun RootResourcesDetailPage(resourceId: String) {
 
             val links = buildList {
                 val releaseUrl = item.optString("official_url")
-                if (releaseUrl.startsWith("https://")) add("作者 GitHub Release" to releaseUrl)
+                if (releaseUrl.startsWith("https://")) {
+                    add(rootUiText(data, "release_link_label", "作者 GitHub Release") to releaseUrl)
+                }
                 val cloudLinks = item.optJSONArray("links")
                 if (cloudLinks != null) {
                     for (index in 0 until cloudLinks.length()) {
                         val link = cloudLinks.optJSONObject(index) ?: continue
                         val url = link.optString("url")
                         if (url.startsWith("https://")) {
-                            add(link.optString("label").removePrefix("打开").trim().ifBlank { "官方链接" } to url)
+                            add(
+                                link.optString("label").removePrefix("打开").trim()
+                                    .ifBlank { rootUiText(data, "default_link_label", "官方链接") } to url,
+                            )
                         }
                     }
                 }
                 if (isEmpty()) {
                     val repositoryUrl = item.optString("github_url")
                     val telegramUrl = item.optString("telegram_url")
-                    if (repositoryUrl.startsWith("https://")) add("GitHub 仓库" to repositoryUrl)
-                    if (telegramUrl.startsWith("https://")) add("Telegram 频道" to telegramUrl)
+                    if (repositoryUrl.startsWith("https://")) {
+                        add(rootUiText(data, "repository_link_label", "GitHub 仓库") to repositoryUrl)
+                    }
+                    if (telegramUrl.startsWith("https://")) {
+                        add(rootUiText(data, "telegram_link_label", "Telegram 频道") to telegramUrl)
+                    }
                 }
             }.distinctBy { it.second }
 
             links.forEach { (label, url) ->
                 Group {
                     Item(onClick = { uri.openUri(url) }) {
-                        Text(text = "前往$label", kind = CouiTextKind.ItemTitle)
+                        Text(
+                            text = "${rootUiText(data, "link_prefix", "前往")}$label",
+                            kind = CouiTextKind.ItemTitle,
+                        )
                     }
                 }
             }
@@ -2909,14 +2985,3 @@ private fun RootResourcesDetailPage(resourceId: String) {
     }
 }
 
-@Composable
-private fun RootResourcesNoticePage() {
-    Group(title = "使用须知") {
-        Item {
-            Text(
-                text = "本专区仅提供第三方资源的索引与官方来源链接，不托管、不分发任何安装包；所有资源版权归原作者所有，请自行核对 SHA-256 与签名指纹；刷入模块存在设备损坏与数据丢失风险，操作前请完整备份，因使用第三方资源造成的后果由用户自行承担。",
-                kind = CouiTextKind.ItemSummary,
-            )
-        }
-    }
-}

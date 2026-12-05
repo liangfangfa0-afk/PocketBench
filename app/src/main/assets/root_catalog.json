@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "config_version": "1.3.5",
+  "config_version": "1.3.6",
   "updated_at": "2026-12-06",
   "categories": [
     {
@@ -2944,5 +2944,63 @@
         }
       ]
     }
-  ]
+  ],
+  "ui": {
+    "home_footer": "仅提供资源信息与来源索引；所有条目以作者发布页为准。",
+    "empty_category_text": "该分类暂时没有资源条目。",
+    "empty_category_footer": "共 0 项索引记录",
+    "category_fallback_template": "分类 {id}",
+    "category_footer_template": "共 {count} 项索引 · 仅提供说明与官方入口，不在应用内下载或执行模块。",
+    "missing_resource_text": "该条目不存在或已从云端目录移除。",
+    "detail_title": "资源详情",
+    "detail_name_fallback": "资源详情",
+    "summary_fallback": "查看说明与官方入口",
+    "summary_fields": [
+      "版本",
+      "作者",
+      "提供者",
+      "适用系统",
+      "适用内核"
+    ],
+    "link_prefix": "前往",
+    "default_link_label": "官方链接",
+    "legacy_fields": [
+      {
+        "label": "版本",
+        "key": "version"
+      },
+      {
+        "label": "文件大小",
+        "key": "size"
+      },
+      {
+        "label": "适用内核",
+        "key": "kernel"
+      },
+      {
+        "label": "Android 版本",
+        "key": "android"
+      },
+      {
+        "label": "SHA-256",
+        "key": "sha256"
+      },
+      {
+        "label": "签名指纹",
+        "key": "signature"
+      }
+    ],
+    "catalog_title": "云端索引",
+    "catalog_action": "刷新资源索引",
+    "entry_fallback_template": "资源入口 {id}",
+    "unnamed_resource_fallback": "未命名资源",
+    "release_link_label": "作者 GitHub Release",
+    "repository_link_label": "GitHub 仓库",
+    "telegram_link_label": "Telegram 频道"
+  },
+  "notice": {
+    "enabled": false,
+    "title": "",
+    "content": ""
+  }
 }
