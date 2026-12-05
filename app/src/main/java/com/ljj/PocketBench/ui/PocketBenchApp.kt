@@ -3094,8 +3094,8 @@ private fun RootResourcesNoticeDialog(
         visible = visible,
         onDismissRequest = onDecline,
         dark = dark,
-        title = title,
-        message = content,
+        title = null,
+        message = null,
         confirmAction = CouiDialogAction(
             text = "同意并进入",
             onClick = { if (checked) onAgree() },
@@ -3110,10 +3110,26 @@ private fun RootResourcesNoticeDialog(
         backdrop = backdrop,
         themeTint = Color.Transparent,
     ) {
+        Text(
+            text = title,
+            kind = CouiTextKind.SheetTitle,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = CouiDialogDefaults.contentPadding, vertical = 8.dp),
+        )
+        Text(
+            text = content,
+            kind = CouiTextKind.ItemSummary,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = CouiDialogDefaults.contentPadding),
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = CouiDialogDefaults.contentPadding)
+                .padding(top = 8.dp)
                 .clip(CouiShape(12.dp))
                 .toggleable(
                     value = checked,
