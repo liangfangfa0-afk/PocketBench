@@ -212,7 +212,7 @@ fun PocketBenchApp(
     } else {
         null
     }
-    val isSubPage = currentPage in setOf("search", "live", "device", "root", "contributors", "systemWebsites", "opensource", "coloros", "harmony", "originos", "myAdaptation", "adaptationHub", "deviceCatalog", "deviceCatalogVendor", "deviceCatalogSeries", "deviceCatalogProduct", "adaptation_coloros", "adaptation_harmony", "adaptation_originos", "adaptation_xiaomi", "adaptation_honor", "adaptation_apple", "rootResourcesCategory", "rootResourcesDetail")
+    val isSubPage = currentPage in setOf("search", "live", "device", "root", "contributors", "systemWebsites", "opensource", "coloros", "harmony", "originos", "myAdaptation", "adaptationHub", "deviceCatalog", "deviceCatalogVendor", "deviceCatalogSeries", "deviceCatalogProduct", "adaptation_coloros", "adaptation_harmony", "adaptation_originos", "adaptation_xiaomi", "adaptation_honor", "adaptation_apple", "rootResourcesCategory", "rootResourcesDetail", "opensourceExamples")
 
     fun tabIndexFor(page: String): Int = when (page) {
         "rootResources" -> 1
@@ -313,6 +313,7 @@ fun PocketBenchApp(
                         "myAdaptation" -> "本机适配"
                         "systemWebsites" -> "各系统官网"
                         "opensource" -> "开源与组件"
+                        "opensourceExamples" -> "官方依赖与示例"
                         "coloros" -> "ColorOS 17 适配"
                         "harmony" -> "HarmonyOS 7 适配"
                         "originos" -> "OriginOS 7 适配"
@@ -585,7 +586,9 @@ fun PocketBenchApp(
                         onOpenPocketBench = { uriHandler.openUri("https://github.com/liangfangfa0-afk/PocketBench") },
                         onOpenCoui = { uriHandler.openUri("https://github.com/ItosEO/COUI-Kit") },
                         onOpenCouiDocs = { uriHandler.openUri("https://github.com/ItosEO/COUI-Kit/tree/main/docs/components") },
+                        onOpenExamples = { navigate("opensourceExamples") },
                     )
+                    "opensourceExamples" -> OpenSourceExamplesPage()
                     "coloros" -> ColorOsAdaptationPage(onOpenOfficial = { uriHandler.openUri("https://www.coloros.com/upgrade/") })
                     "harmony" -> HarmonyAdaptationPage(onOpenOfficial = { uriHandler.openUri("https://consumer.huawei.com/cn/support/harmonyos/models-7/") })
                     "originos" -> OriginOsAdaptationPage(onOpenOfficial = { uriHandler.openUri("https://www.vivo.com.cn/originos/") })
@@ -964,7 +967,6 @@ private fun HomePage(
     Group(
         modifier = Modifier.clip(CouiShape(20.dp)),
         title = "本机状态",
-        footer = "只读展示，整张卡片不可点击；数据来自 Android 系统公开接口。",
     ) {
         Item(
             icon = { PageItemIcon(CouiIcons.Filled.Phone, PageIconBlue) },
@@ -1027,7 +1029,6 @@ private fun HomePage(
     Group(
         modifier = Modifier.clip(CouiShape(20.dp)),
         title = "实况通知",
-        footer = "通知内容、状态栏展示和实况通知呈现由 Android 系统处理。",
     ) {
         Item(
             onClick = { tick(); onOpenLiveUpdate() },
@@ -2037,7 +2038,7 @@ private fun SettingsPage(
         null
     }
 
-    Group(title = "版本更新", footer = "下载的安装包会保留在缓存，可手动删除或重新下载。") {
+    Group(title = "版本更新") {
         Item(
             onClick = {
                 tick()
@@ -2221,29 +2222,57 @@ private fun formatApkSize(bytes: Long): String {
 
 
 @Composable
-private fun OpenSourcePage(onOpenPocketBench: () -> Unit, onOpenCoui: () -> Unit, onOpenCouiDocs: () -> Unit) {
-    Group(title = "项目开源", footer = "PocketBench 源码公开托管在 GitHub。当前仓库尚未声明独立开源许可证，请以仓库后续正式添加的 LICENSE 文件为准。") {
-        Item(onClick = onOpenPocketBench, summary = { Text(text = "liangfangfa0-afk/PocketBench · GitHub", kind = CouiTextKind.ItemSummary) }) { Text(text = "PocketBench 源码仓库", kind = CouiTextKind.ItemTitle) }
+private fun OpenSourcePage(
+    onOpenPocketBench: () -> Unit,
+    onOpenCoui: () -> Unit,
+    onOpenCouiDocs: () -> Unit,
+    onOpenExamples: () -> Unit,
+) {
+    Group(title = "项目开源") {
+        Item(onClick = onOpenPocketBench) {
+            Text(text = "PocketBench 源码仓库", kind = CouiTextKind.ItemTitle)
+        }
     }
-    Group(title = "引用组件 · COUI-Kit", footer = "COUI-Kit 官方仓库声明其项目自有源码采用 Mozilla Public License 2.0（MPL-2.0）；第三方内容遵循各自许可。PocketBench 与 OPPO 无隶属、授权或背书关系。") {
-        Item(onClick = onOpenCoui, summary = { Text(text = "ItosEO/COUI-Kit · 官方源码、许可与更新记录", kind = CouiTextKind.ItemSummary) }) { Text(text = "COUI-Kit 官方开源仓库", kind = CouiTextKind.ItemTitle) }
-        Item(onClick = onOpenCouiDocs, summary = { Text(text = "Group、Item、Dialog、SingleChoiceDialog、NavigationBar、Switch、InputDialog 等组件 API", kind = CouiTextKind.ItemSummary) }) { Text(text = "COUI 官方组件文档", kind = CouiTextKind.ItemTitle) }
-    }
-    Group(title = "官方依赖引用", footer = "以下版本与 PocketBench 当前 Gradle 配置保持一致。COUI-Kit 0.0.1-alpha25 通过 JitPack 分发，仓库坐标为 com.github.itoseo.coui-kit。") {
-        Item { Text(text = "dependencies {\n    implementation(\"com.github.itoseo.coui-kit:coui:0.0.1-alpha25\")\n    implementation(\"com.github.itoseo.coui-kit:coui-icons:0.0.1-alpha25\")\n}", kind = CouiTextKind.ItemSummary) }
-    }
-    Group(title = "官方示例 · Group + Item", footer = "按 COUI-Kit 官方 docs/components/group.md 与 item.md 示例结构：先读取 CouiPageDefaults.themeColors()，再组合 Group、Item 与 COUI Text。") {
-        Item { Text(text = "@Composable\nfun SettingsGroupExample(\n    modifier: Modifier = Modifier,\n    groupTitle: String,\n    rowTitle: String,\n    footerText: String,\n    onRowClick: () -> Unit,\n) {\n    val colors = CouiPageDefaults.themeColors()\n    Group(\n        modifier = modifier,\n        title = groupTitle,\n        footer = footerText,\n        colors = colors,\n    ) {\n        Item(onClick = onRowClick) {\n            Text(\n                text = rowTitle,\n                kind = CouiTextKind.ItemTitle,\n                color = colors.title,\n            )\n        }\n    }\n}", kind = CouiTextKind.ItemSummary) }
-    }
-    Group(title = "官方示例 · COUI Dialog", footer = "公告弹窗采用 COUI-Kit Dialog + CouiDialogAction API；显隐状态由宿主持有，操作回调中关闭弹窗。") {
-        Item { Text(text = "Dialog(\n    visible = visible,\n    onDismissRequest = onDismissRequest,\n    title = title,\n    message = message,\n    confirmAction = CouiDialogAction(\n        text = \"知道了\",\n        onClick = { visible = false },\n    ),\n)", kind = CouiTextKind.ItemSummary) }
-    }
-    Group(title = "官方资料") {
-        Item(onClick = onOpenCouiDocs, summary = { Text(text = "组件索引、参数说明、接入边界与源码链接", kind = CouiTextKind.ItemSummary) }) { Text(text = "COUI 组件目录", kind = CouiTextKind.ItemTitle) }
+    Group(title = "引用组件 · COUI-Kit") {
+        Item(onClick = onOpenCoui) {
+            Text(text = "COUI-Kit 官方开源仓库", kind = CouiTextKind.ItemTitle)
+        }
+        Item(onClick = onOpenCouiDocs) {
+            Text(text = "COUI 官方组件文档", kind = CouiTextKind.ItemTitle)
+        }
+        Item(onClick = onOpenExamples) {
+            Text(text = "官方依赖与示例", kind = CouiTextKind.ItemTitle)
+        }
     }
 }
 
-
+@Composable
+private fun OpenSourceExamplesPage() {
+    Group(title = "官方依赖引用", footer = "以下版本与 PocketBench 当前 Gradle 配置保持一致。COUI-Kit 0.0.1-alpha25 通过 JitPack 分发，仓库坐标为 com.github.itoseo.coui-kit。") {
+        Item {
+            Text(
+                text = "dependencies {\n    implementation(\"com.github.itoseo.coui-kit:coui:0.0.1-alpha25\")\n    implementation(\"com.github.itoseo.coui-kit:coui-icons:0.0.1-alpha25\")\n}",
+                kind = CouiTextKind.ItemSummary,
+            )
+        }
+    }
+    Group(title = "官方示例 · Group + Item", footer = "按 COUI-Kit 官方 docs/components/group.md 与 item.md 示例结构：先读取 CouiPageDefaults.themeColors()，再组合 Group、Item 与 COUI Text。") {
+        Item {
+            Text(
+                text = "@Composable\nfun SettingsGroupExample(\n    modifier: Modifier = Modifier,\n    groupTitle: String,\n    rowTitle: String,\n    footerText: String,\n    onRowClick: () -> Unit,\n) {\n    val colors = CouiPageDefaults.themeColors()\n    Group(\n        modifier = modifier,\n        title = groupTitle,\n        footer = footerText,\n        colors = colors,\n    ) {\n        Item(onClick = onRowClick) {\n            Text(\n                text = rowTitle,\n                kind = CouiTextKind.ItemTitle,\n                color = colors.title,\n            )\n        }\n    }\n}",
+                kind = CouiTextKind.ItemSummary,
+            )
+        }
+    }
+    Group(title = "官方示例 · COUI Dialog", footer = "公告弹窗采用 COUI-Kit Dialog + CouiDialogAction API；显隐状态由宿主持有，操作回调中关闭弹窗。") {
+        Item {
+            Text(
+                text = "Dialog(\n    visible = visible,\n    onDismissRequest = onDismissRequest,\n    title = title,\n    message = message,\n    confirmAction = CouiDialogAction(\n        text = \"知道了\",\n        onClick = { visible = false },\n    ),\n)",
+                kind = CouiTextKind.ItemSummary,
+            )
+        }
+    }
+}
 
 @Composable
 private fun OriginOsAdaptationPage(onOpenOfficial: () -> Unit) {
