@@ -66,18 +66,16 @@ class DeviceMonitorController(context: Context) {
         }
 
         cpuCoreCount = Runtime.getRuntime().availableProcessors().toString()
-        thermalStatus = if (Build.VERSION.SDK_INT >= 29) {
-            when (appContext.getSystemService(PowerManager::class.java).currentThermalStatus) {
-                PowerManager.THERMAL_STATUS_NONE -> "正常"
-                PowerManager.THERMAL_STATUS_LIGHT -> "轻微"
-                PowerManager.THERMAL_STATUS_MODERATE -> "中等"
-                PowerManager.THERMAL_STATUS_SEVERE -> "较高"
-                PowerManager.THERMAL_STATUS_CRITICAL -> "严重"
-                PowerManager.THERMAL_STATUS_EMERGENCY -> "紧急"
-                PowerManager.THERMAL_STATUS_SHUTDOWN -> "系统即将关机"
-                else -> "未知"
-            }
-        } else "当前 Android 版本不支持"
+        thermalStatus = when (appContext.getSystemService(PowerManager::class.java).currentThermalStatus) {
+            PowerManager.THERMAL_STATUS_NONE -> "正常"
+            PowerManager.THERMAL_STATUS_LIGHT -> "轻微"
+            PowerManager.THERMAL_STATUS_MODERATE -> "中等"
+            PowerManager.THERMAL_STATUS_SEVERE -> "较高"
+            PowerManager.THERMAL_STATUS_CRITICAL -> "严重"
+            PowerManager.THERMAL_STATUS_EMERGENCY -> "紧急"
+            PowerManager.THERMAL_STATUS_SHUTDOWN -> "系统即将关机"
+            else -> "未知"
+        }
 
         val metrics = DisplayMetrics()
         val refreshRate = runCatching {
