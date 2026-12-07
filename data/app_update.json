@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "config_version": "2026.12.06.29.1",
-  "updated_at": "2026-12-06",
-  "version_code": 29,
-  "version_name": "1.0.0.29",
-  "title": "PocketBench 1.0.0.29",
-  "changelog": "1.0.0.29\n更新公告\n【优化】优化了公告云端拉取的逻辑\n【新增】新增弹窗协议 用户进入资源专区同意协议方可进入\n【修复】修复了安卓实况通知返回重新读取公告的问题\n【修复】修复了资源专区本地编码分类异常的问题\n【优化】提升应用整体稳定性\n1.0.0.28\n更新公告\n【重构】 重构了首页的界面以及 UI\n【优化】 优化应用 提升稳定性\n【说明】此应用内的一切内容（包括但不限于）均为本人开发  禁止用于任何违法的行为",
+  "config_version": "2026.12.07.30.1",
+  "updated_at": "2026-12-07",
+  "version_code": 30,
+  "version_name": "1.0.0.30",
+  "title": "PocketBench 1.0.0.30",
+  "changelog": "1.0.0.30\n更新公告\n【优化】升级 COUI 组件库至 17.0.1-alpha1\n【优化】精简页面说明文字并调整官方依赖与示例入口\n【优化】清理无用代码与冗余逻辑\n【优化】提升应用整体稳定性",
   "apk_urls": [
-    "https://ghfast.top/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.29/PocketBench-1.0.0.29.apk",
-    "https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.29/PocketBench-1.0.0.29.apk",
-    "https://gh-proxy.com/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.29/PocketBench-1.0.0.29.apk"
+    "https://ghfast.top/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.30/PocketBench-1.0.0.30.apk",
+    "https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.30/PocketBench-1.0.0.30.apk",
+    "https://gh-proxy.com/https://github.com/liangfangfa0-afk/PocketBench/releases/download/v1.0.0.30/PocketBench-1.0.0.30.apk"
   ],
-  "apk_size": 25426063,
-  "apk_sha256": "35ab2e60c23492c4685ac6fc0cb44bb6c5351ce785c5746ae7c831df792288c1",
+  "apk_size": 25544847,
+  "apk_sha256": "e566e8ead235446aa6354d6bcfa6f8678f1d626d1fcc73f5a6f68dc7b7b07199",
   "allow_reinstall": true
 }
