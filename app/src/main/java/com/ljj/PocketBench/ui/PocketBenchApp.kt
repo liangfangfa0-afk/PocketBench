@@ -81,7 +81,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -194,7 +196,7 @@ fun PocketBenchApp(
     var catalogSearchExpanded by rememberSaveable { mutableStateOf(false) }
     var catalogSearchFocusPending by remember { mutableStateOf(false) }
     var catalogSearchFallbackVisible by rememberSaveable { mutableStateOf(false) }
-    var catalogSearchFallbackValue by remember { mutableStateOf(TextFieldValue("")) }
+    val catalogSearchFallbackState = rememberTextFieldState()
     val catalogSearchRenderer = remember(isCatalogPage) {
         if (isCatalogPage) runCatching { CouiFloatingRenderer.standalone() }.getOrNull() else null
     }
@@ -402,7 +404,7 @@ fun PocketBenchApp(
                             TopAppBarButton(
                                 onClick = {
                                     tick()
-                                    catalogSearchFallbackValue = TextFieldValue(catalogSearchQuery)
+                                    catalogSearchFallbackState.setTextAndPlaceCursorAtEnd(catalogSearchQuery)
                                     catalogSearchFallbackVisible = true
                                 },
                                 text = true,
@@ -704,8 +706,7 @@ fun PocketBenchApp(
             )
         }
         InputDialog(
-            value = catalogSearchFallbackValue,
-            onValueChange = { catalogSearchFallbackValue = it },
+            state = catalogSearchFallbackState,
             visible = catalogSearchFallbackVisible,
             onDismissRequest = { catalogSearchFallbackVisible = false },
             title = "搜索机型",
@@ -715,10 +716,10 @@ fun PocketBenchApp(
                 text = "搜索",
                 onClick = {
                     tick()
-                    catalogSearchQuery = catalogSearchFallbackValue.text.trim()
+                    catalogSearchQuery = catalogSearchFallbackState.text.toString().trim()
                     catalogSearchFallbackVisible = false
                 },
-                enabled = catalogSearchFallbackValue.text.isNotBlank(),
+                enabled = catalogSearchFallbackState.text.isNotBlank(),
             ),
             dismissAction = CouiDialogAction(
                 text = "取消",
@@ -1742,11 +1743,11 @@ private fun AdaptationHubPage(
 private fun LiveUpdatePage(controller: LiveUpdateController, onStart: () -> Unit) {
     val tick = rememberTickHaptic()
     var editingField by rememberSaveable { mutableStateOf("") }
-    var editingValue by remember { mutableStateOf(TextFieldValue("")) }
+    val editingValue = rememberTextFieldState()
 
     fun edit(field: String, value: String) {
         editingField = field
-        editingValue = TextFieldValue(value)
+        editingValue.setTextAndPlaceCursorAtEnd(value)
     }
 
     Group(
@@ -1834,15 +1835,14 @@ private fun LiveUpdatePage(controller: LiveUpdateController, onStart: () -> Unit
     if (editingField.isNotEmpty()) {
         val field = editingField
         InputDialog(
-            value = editingValue,
-            onValueChange = { editingValue = it },
+            state = editingValue,
             onDismissRequest = { editingField = "" },
             confirmAction = CouiDialogAction(
                 text = "保存",
                 onClick = {
                     when (field) {
-                        "title" -> controller.updateTitle(editingValue.text)
-                        "shortText" -> controller.updateShortText(editingValue.text)
+                        "title" -> controller.updateTitle(editingValue.text.toString())
+                        "shortText" -> controller.updateShortText(editingValue.text.toString())
                     }
                     editingField = ""
                 },
@@ -2248,10 +2248,10 @@ private fun OpenSourcePage(
 
 @Composable
 private fun OpenSourceExamplesPage() {
-    Group(title = "官方依赖引用", footer = "以下版本与 PocketBench 当前 Gradle 配置保持一致。COUI-Kit 0.0.1-alpha25 通过 JitPack 分发，仓库坐标为 com.github.itoseo.coui-kit。") {
+    Group(title = "官方依赖引用", footer = "以下版本与 PocketBench 当前 Gradle 配置保持一致。COUI-Kit 17.0.1-alpha1 通过 JitPack 分发，仓库坐标为 com.github.itoseo.coui-kit。") {
         Item {
             Text(
-                text = "dependencies {\n    implementation(\"com.github.itoseo.coui-kit:coui:0.0.1-alpha25\")\n    implementation(\"com.github.itoseo.coui-kit:coui-icons:0.0.1-alpha25\")\n}",
+                text = "dependencies {\n    implementation(\"com.github.itoseo.coui-kit:coui:17.0.1-alpha1\")\n    implementation(\"com.github.itoseo.coui-kit:coui-icons:17.0.1-alpha1\")\n}",
                 kind = CouiTextKind.ItemSummary,
             )
         }

@@ -21,8 +21,8 @@ android {
     }
 }
 dependencies {
-    implementation("com.github.itoseo.coui-kit:coui:0.0.1-alpha25")
-    implementation("com.github.itoseo.coui-kit:coui-icons:0.0.1-alpha25")
+    implementation("com.github.itoseo.coui-kit:coui:17.0.1-alpha1")
+    implementation("com.github.itoseo.coui-kit:coui-icons:17.0.1-alpha1")
     implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.4")
     implementation(platform("androidx.compose:compose-bom-alpha:2026.08.01"))
     implementation("androidx.compose.animation:animation")
