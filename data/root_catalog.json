@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "config_version": "1.3.11",
-  "updated_at": "2026-12-06",
+  "config_version": "1.3.12",
+  "updated_at": "2026-12-08",
   "categories": [
     {
       "id": "1",
@@ -1161,6 +1161,946 @@
         {
           "label": "LSPosed 官方模块页",
           "url": "https://modules.lsposed.org/module/com.kooritea.fcmfix/"
+        }
+      ]
+    },
+    {
+      "id": "core-patch-n",
+      "category_id": "3",
+      "name": "Core Patch N（核心补丁）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/org.lsposed.corepatch/releases/latest",
+      "description": "LSPosed 官方核心补丁模块，修改 Android 包管理器行为，支持绕过应用降级限制、APK 签名校验与部分安装限制；适合测试与系统调试。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "1.1"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 9+"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed（libxposed API）；修改包管理器行为，作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "Wang Han"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "GPL-2.0，源码公开"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/org.lsposed.corepatch/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/org.lsposed.corepatch/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/org.lsposed.corepatch"
+        }
+      ]
+    },
+    {
+      "id": "hyper-privacy",
+      "category_id": "3",
+      "name": "HyperPrivacy（HyperOS 隐私卫士）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.hyprivacy/releases/latest",
+      "description": "只拦截隐私上报和广告，不影响厂商服务的 HyperOS 隐私模块：覆盖 OneTrack、系统广告、日志诊断、设备标识与应用列表上报。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "0.6.2"
+        },
+        {
+          "label": "适用系统",
+          "value": "HyperOS"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；只拦截隐私上报与广告，作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "12dora"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.hyprivacy/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.hyprivacy/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.hyprivacy"
+        }
+      ]
+    },
+    {
+      "id": "hyper-ears",
+      "category_id": "3",
+      "name": "HyperEars（HyperOS 耳机增强）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/dev.hyperears/releases/latest",
+      "description": "为 Xiaomi HyperOS 第三方耳机提供 MiLink 集成、原生连接弹窗、超级岛与电量通知。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "4.0.0"
+        },
+        {
+          "label": "适用系统",
+          "value": "HyperOS"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "silverpoetry"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/dev.hyperears/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/dev.hyperears/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/dev.hyperears"
+        }
+      ]
+    },
+    {
+      "id": "lsp-store",
+      "category_id": "3",
+      "name": "LSP Store（LSPosed 模块商店）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases/latest",
+      "description": "LSPosed 模块更新与浏览工具；声明为作用于自身的空模块，不 Hook 任何应用，无需激活。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "1.10.1"
+        },
+        {
+          "label": "适用系统",
+          "value": "任意 LSPosed 环境"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed 环境安装即可；声明为作用于自身的空模块，不 Hook 任何应用，无需激活"
+        },
+        {
+          "label": "作者",
+          "value": "tophtab"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.tophtab.lspstore/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore"
+        }
+      ]
+    },
+    {
+      "id": "idle-power-control",
+      "category_id": "3",
+      "name": "待机功耗控制（Idle Power Control）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.ajnb66.power/releases/latest",
+      "description": "ColorOS 15/16/17 通用的熄屏省电与功耗统计模块，不绑定 ROM；支持待机功耗控制、统计与日志查看。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "9.6.0"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS 15 / 16 / 17，Android 13+ 多数机型"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "AJNB66"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.ajnb66.power/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.ajnb66.power/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.ajnb66.power"
+        }
+      ]
+    },
+    {
+      "id": "lime-eye-care",
+      "category_id": "3",
+      "name": "Lime（ColorOS 强制护眼）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.oosl.lime/releases/latest",
+      "description": "读取 ColorOS 原生护眼检测产生的本地距离数值，距离过近时渐进增加屏幕模糊，引导把手机拿远；不采集、保存或上传前摄画面。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "1.2.0"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS 17 / Android 16+"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed（libxposed API 102）；作用域只选「护眼 / com.oplus.eyeprotect」"
+        },
+        {
+          "label": "作者",
+          "value": "Oosl"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.oosl.lime/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.oosl.lime/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.oosl.lime"
+        }
+      ]
+    },
+    {
+      "id": "flux-decor",
+      "category_id": "3",
+      "name": "Flux Decor（HyperOS 4 状态栏自定义）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.prinon001.fluxdecor/releases/latest",
+      "description": "HyperOS 4 状态栏时间自定义模块，支持状态栏时间样式、布局与显示内容调整。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "4.5.7"
+        },
+        {
+          "label": "适用系统",
+          "value": "HyperOS 4"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "prinon001"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.prinon001.fluxdecor/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.prinon001.fluxdecor/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.prinon001.fluxdecor"
+        }
+      ]
+    },
+    {
+      "id": "coloros-mod",
+      "category_id": "3",
+      "name": "ColorOS Mod（ColorOS 体验增强）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/com.rikumi.colorosmod/releases/latest",
+      "description": "面向 ColorOS 的全方位体验增强模块，模拟 Flyme 体验并增加多项系统定制能力。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "1.7.14"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS（以模块说明为准）"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "Rikumi"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/com.rikumi.colorosmod/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/com.rikumi.colorosmod/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/com.rikumi.colorosmod"
+        }
+      ]
+    },
+    {
+      "id": "hyper-sidebar",
+      "category_id": "3",
+      "name": "HyperSideBar（HyperOS 侧边栏增强）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.mikudayoooooooo.hypersidebar/releases/latest",
+      "description": "把 HyperOS 系统原生侧边栏替换为双层半圆扇形摇杆菜单，支持边缘手势呼出、全部应用展示、快捷方式与使用统计。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "3.1.2"
+        },
+        {
+          "label": "适用系统",
+          "value": "HyperOS 2 / 3 / 4"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "mikudayoooooooo"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.mikudayoooooooo.hypersidebar/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.mikudayoooooooo.hypersidebar/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.mikudayoooooooo.hypersidebar"
+        }
+      ]
+    },
+    {
+      "id": "duo-status-bar",
+      "category_id": "3",
+      "name": "Duo Status Bar（环形状态栏）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.kvmy666.duostatusbar/releases/latest",
+      "description": "在状态栏显示环形电量、Wi-Fi 与信号二合一指示，带动画效果，可快速关闭恢复原生样式。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "2.2.2"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 12+（以模块说明为准）"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "kvmy666"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.kvmy666.duostatusbar/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.kvmy666.duostatusbar/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.kvmy666.duostatusbar"
+        }
+      ]
+    },
+    {
+      "id": "mi-download-enhance",
+      "category_id": "3",
+      "name": "小米下载管理增强（Download Manager Enhance）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.peacegm365.dlmanagerenhance/releases/latest",
+      "description": "把小米下载管理的下载引擎替换为 AB Download Manager，支持多线程分段下载与下载界面增强。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "2.0.1"
+        },
+        {
+          "label": "适用系统",
+          "value": "MIUI / HyperOS 小米下载管理"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "FengGuan"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.peacegm365.dlmanagerenhance/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.peacegm365.dlmanagerenhance/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.peacegm365.dlmanagerenhance"
+        }
+      ]
+    },
+    {
+      "id": "kuanduo",
+      "category_id": "3",
+      "name": "酷安 Duo（折叠屏适配）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.fengwenhua.kuanduo/releases/latest",
+      "description": "小米 18 Fold 上的酷安折叠屏适配，提供玻璃导航、图文分栏和视频控件。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "0.1.147"
+        },
+        {
+          "label": "适用系统",
+          "value": "小米 18 Fold / HyperOS"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "冯文华"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.fengwenhua.kuanduo/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.fengwenhua.kuanduo/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.fengwenhua.kuanduo"
+        }
+      ]
+    },
+    {
+      "id": "bilifix-white",
+      "category_id": "3",
+      "name": "BiliFix White（哔哩哔哩国际版增强）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/com.xjw.bilifix.in/releases/latest",
+      "description": "针对哔哩哔哩国际版的功能修复与增强模块。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "0.14.1"
+        },
+        {
+          "label": "适用系统",
+          "value": "哔哩哔哩国际版 com.bilibili.app.in"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "xiaojiuwo233"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/com.xjw.bilifix.in/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/com.xjw.bilifix.in/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/com.xjw.bilifix.in"
+        }
+      ]
+    },
+    {
+      "id": "viewtrim",
+      "category_id": "3",
+      "name": "界律 ViewTrim（界面控件移除）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.vhukze.viewtrim/releases/latest",
+      "description": "点选并移除安卓应用中不需要的界面控件，适合精简界面与去除干扰元素。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "0.4.0"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android 12+（以模块说明为准）"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按目标应用勾选"
+        },
+        {
+          "label": "作者",
+          "value": "vhukze"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.vhukze.viewtrim/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.vhukze.viewtrim/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.vhukze.viewtrim"
+        }
+      ]
+    },
+    {
+      "id": "kb-offline-translate",
+      "category_id": "3",
+      "name": "KB Offline Translate（离线键盘翻译）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.nemesismr008.kbtranslate/releases/latest",
+      "description": "为任意 Android 键盘增加完全离线的端侧神经翻译，基于 Google ML Kit，支持悬浮翻译条、语言切换与深色主题。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "1.1"
+        },
+        {
+          "label": "适用系统",
+          "value": "Android（以模块说明为准）"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域勾选要增强的输入法"
+        },
+        {
+          "label": "作者",
+          "value": "nemesismr008"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.nemesismr008.kbtranslate/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.nemesismr008.kbtranslate/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.nemesismr008.kbtranslate"
+        }
+      ]
+    },
+    {
+      "id": "hyper-anti-peep",
+      "category_id": "3",
+      "name": "HyperAntiPeep（HyperOS 防偷窥）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.dopoil.hyperantipeep/releases/latest",
+      "description": "面向小米澎湃 OS 的防偷窥隐私保护增强模块：2D 人脸与端侧 YuNet 多人脸双检、锁屏人脸展开、悬浮/超级岛来电防偷窥与分应用名单。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "1.1.0"
+        },
+        {
+          "label": "适用系统",
+          "value": "HyperOS 3+"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "Dopoil"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.dopoil.hyperantipeep/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.dopoil.hyperantipeep/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.dopoil.hyperantipeep"
+        }
+      ]
+    },
+    {
+      "id": "hyper-slider-guard",
+      "category_id": "3",
+      "name": "HyperSliderGuard（控制中心滑块守护）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.lmk26.hypersliderguard/releases/latest",
+      "description": "禁用小米澎湃 OS 控制中心亮度/音量条长按展开，或自定义长按触发时间。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "1.0.1"
+        },
+        {
+          "label": "适用系统",
+          "value": "HyperOS"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "Lin"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.lmk26.hypersliderguard/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.lmk26.hypersliderguard/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.lmk26.hypersliderguard"
+        }
+      ]
+    },
+    {
+      "id": "fuc-super-x",
+      "category_id": "3",
+      "name": "FucSuperX（OriginOS 7 视觉增强）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.luze0y.fucsuperx/releases/latest",
+      "description": "OriginOS 7 液态玻璃、原子岛与通知中心模块，提供系统视觉与交互增强。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "4.2.1"
+        },
+        {
+          "label": "适用系统",
+          "value": "OriginOS 7"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "LuZe0y"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.luze0y.fucsuperx/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.luze0y.fucsuperx/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.luze0y.fucsuperx"
+        }
+      ]
+    },
+    {
+      "id": "hyper-island",
+      "category_id": "3",
+      "name": "HyperIsland（HyperOS 超级岛增强）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.hyperisland/releases/latest",
+      "description": "澎湃 OS 超级岛增强模块，用于扩展超级岛的通知与交互样式。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "3.3.7"
+        },
+        {
+          "label": "适用系统",
+          "value": "HyperOS"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "芥子"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.hyperisland/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.hyperisland/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.hyperisland"
+        }
+      ]
+    },
+    {
+      "id": "oupao-window",
+      "category_id": "3",
+      "name": "欧泡小窗优化（Oupao Window）",
+      "official_url": "https://github.com/Xposed-Modules-Repo/io.github.hexue3.oupao/releases/latest",
+      "description": "ColorOS 16/17 小窗增强：Flyme 风格扇形菜单、小窗数量上限、通知气泡与通知收纳、应用隐藏过滤。",
+      "info": [
+        {
+          "label": "版本",
+          "value": "4.0"
+        },
+        {
+          "label": "适用系统",
+          "value": "ColorOS 16 / 17"
+        },
+        {
+          "label": "框架要求",
+          "value": "LSPosed；作用域按模块说明勾选"
+        },
+        {
+          "label": "作者",
+          "value": "Hexue3"
+        },
+        {
+          "label": "提供者",
+          "value": "原作者官方渠道 / LSPosed 模块仓库"
+        },
+        {
+          "label": "开源情况",
+          "value": "源码公开（LSPosed 模块仓库）"
+        }
+      ],
+      "links": [
+        {
+          "label": "LSPosed 官方模块页",
+          "url": "https://modules.lsposed.org/module/io.github.hexue3.oupao/"
+        },
+        {
+          "label": "GitHub Releases",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.hexue3.oupao/releases"
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Xposed-Modules-Repo/io.github.hexue3.oupao"
         }
       ]
     },
