@@ -1,6 +1,6 @@
 # PocketBench
 
-PocketBench 是一个专注于 Android 实时动态（Live Updates）的 Compose 应用，提供可编辑的通知标题、胶囊短文本与进度，并通过同一通知 ID 实时更新。当前版本：1.0.0.30。
+PocketBench 是一个专注于 Android 实时动态（Live Updates）的 Compose 应用，提供可编辑的通知标题、胶囊短文本与进度，并通过同一通知 ID 实时更新。当前版本：1.0.0.31。
 
 ## 功能
 
@@ -18,6 +18,7 @@ PocketBench 是一个专注于 Android 实时动态（Live Updates）的 Compose
 - 新增「各系统官网」页面，可直接跳转六家厂商的操作系统官方网站。
 - 电池与温度页面仅保留设备监测；ROOT 授权与系统信息读取独立到首页 ROOT 子页面。
 - 设置页新增项目开源与 COUI-Kit 官方依赖/组件示例说明；公告使用 COUI 原生 Dialog 弹窗。
+- 首次激活时展示 ColorOS 17 风格开屏：开机融合 → 欢迎页（原版打字机）→ 统一用户协议 → 完成页，仅首次进入展示一次。
 
 ## 项目信息
 

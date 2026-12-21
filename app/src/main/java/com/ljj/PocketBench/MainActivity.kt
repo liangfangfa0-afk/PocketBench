@@ -11,12 +11,18 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.toArgb
@@ -24,6 +30,8 @@ import com.itos.coui.theme.CouiTheme
 import com.ljj.PocketBench.notification.LiveUpdateController
 import com.ljj.PocketBench.device.DeviceMonitorController
 import com.ljj.PocketBench.announcement.AnnouncementSession
+import com.ljj.PocketBench.ui.ColorOsBootOpening
+import com.ljj.PocketBench.ui.LocalColorOsOpeningActive
 import com.ljj.PocketBench.ui.PocketBenchApp
 
 class MainActivity : ComponentActivity() {
@@ -69,39 +77,62 @@ private fun CouiThemeHost(controller: LiveUpdateController, deviceMonitor: Devic
     }
 
     CouiTheme(darkTheme = darkTheme) {
+        // 开机欢迎流程每个安装只激活一次：激活过后再次进入直接显示主页。
+        var welcomeSplashVisible by rememberSaveable {
+            mutableStateOf(!preferences.getBoolean("coloros_opening_activated", false))
+        }
+        var welcomeLightSurface by remember { mutableStateOf(false) }
         val systemBarColor = com.itos.coui.theme.CouiTheme.colorScheme.background.toArgb()
         SideEffect {
-            activity.window.statusBarColor = systemBarColor
+            activity.window.statusBarColor = if (welcomeSplashVisible) {
+                if (welcomeLightSurface) android.graphics.Color.WHITE else android.graphics.Color.BLACK
+            } else {
+                systemBarColor
+            }
             activity.window.navigationBarColor = systemBarColor
             WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
-                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightStatusBars = if (welcomeSplashVisible) welcomeLightSurface else !darkTheme
                 isAppearanceLightNavigationBars = !darkTheme
             }
         }
-        PocketBenchApp(
-            controller = controller,
-            deviceMonitor = deviceMonitor,
-            onStart = {
-                val granted = ContextCompat.checkSelfPermission(
-                    activity,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
+        Box(Modifier.fillMaxSize()) {
+            CompositionLocalProvider(LocalColorOsOpeningActive provides welcomeSplashVisible) {
+                PocketBenchApp(
+                    controller = controller,
+                    deviceMonitor = deviceMonitor,
+                    onStart = {
+                        val granted = ContextCompat.checkSelfPermission(
+                            activity,
+                            Manifest.permission.POST_NOTIFICATIONS,
+                        ) == PackageManager.PERMISSION_GRANTED
 
-                if (granted) controller.startOrUpdate()
-                else permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            },
-            onOpenPromotionSettings = { controller.openPromotionSettings(activity) },
-            onExitApp = { activity.finishAndRemoveTask() },
-            themeMode = themeMode,
-            onThemeModeChange = { mode ->
-                themeMode = mode
-                preferences.edit().putString("theme_mode", mode).apply()
-            },
-            onOpenNotificationSettings = {
-                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
-                activity.startActivity(intent)
-            },
-        )
+                        if (granted) controller.startOrUpdate()
+                        else permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                    onOpenPromotionSettings = { controller.openPromotionSettings(activity) },
+                    onExitApp = { activity.finishAndRemoveTask() },
+                    themeMode = themeMode,
+                    onThemeModeChange = { mode ->
+                        themeMode = mode
+                        preferences.edit().putString("theme_mode", mode).apply()
+                    },
+                    onOpenNotificationSettings = {
+                        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+                        activity.startActivity(intent)
+                    },
+                )
+            }
+            if (welcomeSplashVisible) {
+                ColorOsBootOpening(
+                    modifier = Modifier.align(Alignment.Center).fillMaxSize(),
+                    onLightSurfaceChange = { welcomeLightSurface = it },
+                    onFinished = {
+                        welcomeSplashVisible = false
+                        welcomeLightSurface = false
+                    },
+                )
+            }
+        }
     }
 }

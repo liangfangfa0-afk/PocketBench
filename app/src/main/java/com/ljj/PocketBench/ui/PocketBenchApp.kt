@@ -585,6 +585,7 @@ fun PocketBenchApp(
                         onOpenCoui = { uriHandler.openUri("https://github.com/ItosEO/COUI-Kit") },
                         onOpenCouiDocs = { uriHandler.openUri("https://github.com/ItosEO/COUI-Kit/tree/main/docs/components") },
                         onOpenExamples = { navigate("opensourceExamples") },
+                        onOpenSplashReference = { uriHandler.openUri("https://github.com/Nevkythera/ColorOS-SplashScreen-Evolution") },
                     )
                     "opensourceExamples" -> OpenSourceExamplesPage()
                     "coloros" -> ColorOsAdaptationPage(onOpenOfficial = { uriHandler.openUri("https://www.coloros.com/upgrade/") })
@@ -642,6 +643,8 @@ fun PocketBenchApp(
         }
     }
 
+        // 开屏动画播放期间先不挂载应用内弹窗，避免 Dialog 独立窗口盖住开屏；开屏结束后再显示。
+        if (!LocalColorOsOpeningActive.current) {
         val backdrop = rememberCouiWindowBackdrop()
         val dark = CouiTheme.isDark
         val dialogMaterial = if (CouiDialogDefaults.isMaterialSupported() && backdrop != null) {
@@ -886,6 +889,7 @@ fun PocketBenchApp(
             )
 
             else -> Unit
+        }
         }
     }
 }
@@ -2221,10 +2225,19 @@ private fun OpenSourcePage(
     onOpenCoui: () -> Unit,
     onOpenCouiDocs: () -> Unit,
     onOpenExamples: () -> Unit,
+    onOpenSplashReference: () -> Unit,
 ) {
     Group(title = "项目开源") {
         Item(onClick = onOpenPocketBench) {
             Text(text = "PocketBench 源码仓库", kind = CouiTextKind.ItemTitle)
+        }
+    }
+    Group(
+        title = "开屏动效参考 · 非官方修改版",
+        footer = "开屏动效素材与时序参数参考自 ColorOS-SplashScreen-Evolution（GPL-3.0）；原作者：Nevkythera。PocketBench 为独立修改版，非官方 ColorOS 组件。",
+    ) {
+        Item(onClick = onOpenSplashReference) {
+            Text(text = "ColorOS-SplashScreen-Evolution 原项目", kind = CouiTextKind.ItemTitle)
         }
     }
     Group(title = "引用组件 · COUI-Kit") {
