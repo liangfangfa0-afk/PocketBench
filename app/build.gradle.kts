@@ -11,8 +11,8 @@ android {
         applicationId = "com.ljj.PocketBench"
         minSdk = 34
         targetSdk = 36
-        versionCode = 31
-        versionName = "1.0.0.31"
+        versionCode = 32
+        versionName = "1.0.0.32"
     }
     buildFeatures { compose = true }
     compileOptions {
@@ -21,9 +21,10 @@ android {
     }
 }
 dependencies {
-    implementation("com.github.itoseo.coui-kit:coui:17.0.1-alpha1")
-    implementation("com.github.itoseo.coui-kit:coui-icons:17.0.1-alpha1")
+    implementation("com.github.itoseo.coui-kit:coui:17.0.3-alpha2")
+    implementation("com.github.itoseo.coui-kit:coui-icons:17.0.3-alpha2")
     implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.4")
+    implementation("com.github.skydoves:cloudy:1.0.0-alpha01")
     implementation(platform("androidx.compose:compose-bom-alpha:2026.08.01"))
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.foundation:foundation")

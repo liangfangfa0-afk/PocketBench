@@ -77,20 +77,6 @@ class DeviceMonitorController(context: Context) {
             else -> "未知"
         }
 
-        val metrics = DisplayMetrics()
-        val refreshRate = runCatching {
-            @Suppress("DEPRECATION")
-            (appContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.also {
-                it.getRealMetrics(metrics)
-            }.refreshRate
-        }.getOrNull()
-        val memory = ActivityManager.MemoryInfo()
-        appContext.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
-        val stats = StatFs(Environment.getDataDirectory().path)
-        val totalStorage = stats.totalBytes
-        val freeStorage = stats.availableBytes
-        val sensors = runCatching { appContext.getSystemService(SensorManager::class.java).getSensorList(Sensor.TYPE_ALL) }.getOrNull()
-        val sensorSummary = sensors?.let { it.size.toString() + " 个传感器" } ?: "系统未提供"
         val batteryHealth = battery?.getIntExtra(BatteryManager.EXTRA_HEALTH, -1)?.let {
             when (it) {
                 BatteryManager.BATTERY_HEALTH_GOOD -> "良好"
@@ -102,14 +88,6 @@ class DeviceMonitorController(context: Context) {
                 else -> "系统未提供"
             }
         } ?: "系统未提供"
-        val runtime = Runtime.getRuntime()
-        val features = listOf(
-            "NFC" to appContext.packageManager.hasSystemFeature("android.hardware.nfc"),
-            "指纹识别" to appContext.packageManager.hasSystemFeature("android.hardware.fingerprint"),
-            "摄像头" to appContext.packageManager.hasSystemFeature("android.hardware.camera.any"),
-            "陀螺仪" to appContext.packageManager.hasSystemFeature("android.hardware.sensor.gyroscope"),
-            "加速度计" to appContext.packageManager.hasSystemFeature("android.hardware.sensor.accelerometer"),
-        ).joinToString(" · ") { it.first + "：" + if (it.second) "支持" else "未检测到" }
 
         deviceInfoSections = listOf(
             "设备标识" to listOf(
@@ -118,58 +96,22 @@ class DeviceMonitorController(context: Context) {
                 "产品名称" to Build.PRODUCT.ifBlank { "系统未提供" },
                 "设备代号" to Build.DEVICE.ifBlank { "系统未提供" },
                 "机型" to Build.MODEL.ifBlank { "系统未提供" },
-                "主板" to Build.BOARD.ifBlank { "系统未提供" },
-                "硬件平台" to Build.HARDWARE.ifBlank { "系统未提供" },
-                "Bootloader" to Build.BOOTLOADER.ifBlank { "系统未提供" },
+                "处理器" to Build.HARDWARE.ifBlank { "系统未提供" },
             ),
             "系统信息" to listOf(
                 "Android 版本" to Build.VERSION.RELEASE,
-                "API Level" to Build.VERSION.SDK_INT.toString(),
-                "系统构建版本" to Build.DISPLAY.ifBlank { "系统未提供" },
-                "Build ID" to Build.ID.ifBlank { "系统未提供" },
-                "增量版本" to Build.VERSION.INCREMENTAL.ifBlank { "系统未提供" },
+                "软件版本" to Build.DISPLAY.ifBlank { "系统未提供" },
                 "安全补丁级别" to Build.VERSION.SECURITY_PATCH.ifBlank { "系统未提供" },
-                "系统类型" to Build.TYPE.ifBlank { "系统未提供" },
-                "系统标签" to Build.TAGS.ifBlank { "系统未提供" },
-                "系统指纹" to Build.FINGERPRINT.ifBlank { "系统未提供" },
-                "基底系统" to Build.VERSION.BASE_OS.ifBlank { "系统未提供" },
             ),
             "处理器与运行环境" to listOf(
                 "可用 CPU 核心数" to cpuCoreCount,
-                "支持的 ABI" to Build.SUPPORTED_ABIS.joinToString().ifBlank { "系统未提供" },
-                "最大应用堆内存" to formatBytes(runtime.maxMemory()),
-                "当前应用堆内存" to formatBytes(runtime.totalMemory() - runtime.freeMemory()),
-                "GPU 型号" to "系统未提供统一公开接口",
-            ),
-            "屏幕信息" to listOf(
-                "物理分辨率" to if (metrics.widthPixels > 0 && metrics.heightPixels > 0) metrics.widthPixels.toString() + " × " + metrics.heightPixels else "系统未提供",
-                "屏幕密度" to if (metrics.density > 0f) String.format(Locale.US, "%.2f", metrics.density) else "系统未提供",
-                "密度 DPI" to if (metrics.densityDpi > 0) metrics.densityDpi.toString() else "系统未提供",
-                "当前刷新率" to (refreshRate?.let { String.format(Locale.US, "%.1f Hz", it) } ?: "系统未提供"),
-            ),
-            "内存信息" to listOf(
-                "设备总内存" to formatBytes(memory.totalMem),
-                "当前可用内存" to formatBytes(memory.availMem),
-                "低内存状态" to if (memory.lowMemory) "是" else "否",
-            ),
-            "存储信息" to listOf(
-                "内部存储总量" to formatBytes(totalStorage),
-                "内部存储可用" to formatBytes(freeStorage),
-                "内部存储已用" to formatBytes((totalStorage - freeStorage).coerceAtLeast(0)),
-                "外部存储状态" to Environment.getExternalStorageState(),
             ),
             "电池与电源" to listOf(
                 "当前电量" to batteryPercent.toString() + "%",
                 "充电状态" to batteryStatus,
                 "电池温度" to batteryTemperature,
-                "电池电压" to batteryVoltage,
                 "电池健康状态" to batteryHealth,
-                "电池技术类型" to (battery?.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)?.takeIf { it.isNotBlank() } ?: "系统未提供"),
                 "系统热状态" to thermalStatus,
-            ),
-            "传感器与硬件能力" to listOf(
-                "传感器概况" to sensorSummary,
-                "硬件功能" to features,
             ),
         )
     }

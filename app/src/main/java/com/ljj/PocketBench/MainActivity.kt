@@ -1,15 +1,11 @@
 package com.ljj.PocketBench
 
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,47 +19,35 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.core.content.ContextCompat
-import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.view.WindowCompat
 import com.itos.coui.theme.CouiTheme
-import com.ljj.PocketBench.notification.LiveUpdateController
-import com.ljj.PocketBench.device.DeviceMonitorController
 import com.ljj.PocketBench.announcement.AnnouncementSession
+import com.ljj.PocketBench.device.DeviceMonitorController
 import com.ljj.PocketBench.ui.ColorOsBootOpening
 import com.ljj.PocketBench.ui.LocalColorOsOpeningActive
 import com.ljj.PocketBench.ui.PocketBenchApp
 
 class MainActivity : ComponentActivity() {
-    private lateinit var liveUpdateController: LiveUpdateController
     private lateinit var deviceMonitorController: DeviceMonitorController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 仅冷启动或任务被划掉后重新打开时重置公告；通知/流体云回到已有任务不重复拉取
+        // 仅冷启动或任务被划掉后重新打开时重置公告；回到已有任务不重复拉取
         if (savedInstanceState == null && isTaskRoot) AnnouncementSession.resetForNewTask()
-        liveUpdateController = LiveUpdateController(applicationContext)
         deviceMonitorController = DeviceMonitorController(applicationContext)
-        setContent { CouiThemeHost(liveUpdateController, deviceMonitorController) }
+        setContent { CouiThemeHost(deviceMonitorController) }
     }
 
     override fun onResume() {
         super.onResume()
-        if (::liveUpdateController.isInitialized) liveUpdateController.refreshStatus()
         if (::deviceMonitorController.isInitialized) deviceMonitorController.checkRootAuthorization()
     }
 }
 
 @Composable
-private fun CouiThemeHost(controller: LiveUpdateController, deviceMonitor: DeviceMonitorController) {
+private fun CouiThemeHost(deviceMonitor: DeviceMonitorController) {
     val activity = androidx.compose.ui.platform.LocalContext.current as Activity
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        if (granted) controller.startOrUpdate()
-        else controller.statusMessage = "需要通知权限才能发布这条实况通知"
-    }
-
     val preferences = remember(activity) {
         activity.getSharedPreferences("pocketbench_preferences", Activity.MODE_PRIVATE)
     }
@@ -98,18 +82,7 @@ private fun CouiThemeHost(controller: LiveUpdateController, deviceMonitor: Devic
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalColorOsOpeningActive provides welcomeSplashVisible) {
                 PocketBenchApp(
-                    controller = controller,
                     deviceMonitor = deviceMonitor,
-                    onStart = {
-                        val granted = ContextCompat.checkSelfPermission(
-                            activity,
-                            Manifest.permission.POST_NOTIFICATIONS,
-                        ) == PackageManager.PERMISSION_GRANTED
-
-                        if (granted) controller.startOrUpdate()
-                        else permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    },
-                    onOpenPromotionSettings = { controller.openPromotionSettings(activity) },
                     onExitApp = { activity.finishAndRemoveTask() },
                     themeMode = themeMode,
                     onThemeModeChange = { mode ->

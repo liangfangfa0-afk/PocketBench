@@ -3,9 +3,14 @@ package com.ljj.PocketBench.ui
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.graphics.BlendMode
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.icu.text.Transliterator
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.ljj.PocketBench.R
 import com.ljj.PocketBench.device.DeviceMonitorController
 import com.ljj.PocketBench.announcement.AnnouncementSession
 import com.ljj.PocketBench.update.AppUpdateInfo
@@ -22,12 +27,33 @@ import com.ljj.PocketBench.catalog.rememberCloudCatalog
 import com.ljj.PocketBench.resources.AppAgreementStore
 import com.ljj.PocketBench.resources.ResourceNoticeStore
 import com.itos.coui.backdrop.CouiBackdrop
+import com.itos.coui.backdrop.ProvideCouiBackdrop
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
+import com.itos.coui.button.Button
+import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.checkbox.Checkbox
 import com.itos.coui.dialog.CouiDialogActionStyle
 import com.itos.coui.dialog.CouiDialogMaterial
+import com.itos.coui.effect.couiGlassPanel
+import com.itos.coui.icon.Icon as CouiIcon
+import com.itos.coui.layout.Footer
+import com.skydoves.cloudy.ExperimentalMirage
+import com.skydoves.cloudy.MirageShaders
+import com.skydoves.cloudy.mirage
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.res.painterResource
+import kotlin.math.abs
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -58,6 +84,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import kotlinx.coroutines.Dispatchers
 import java.net.URL
@@ -86,7 +113,6 @@ import androidx.compose.ui.unit.sp
 import com.itos.coui.icons.CouiIcons
 import com.itos.coui.effect.CouiFloatingRenderer
 import com.itos.coui.layout.CouiPageDefaults
-import com.itos.coui.layout.Group
 import com.itos.coui.layout.Item
 import com.itos.coui.layout.Scaffold
 import com.itos.coui.navigation.CouiNavigationBarAction
@@ -114,7 +140,6 @@ import com.itos.coui.dialog.Dialog
 import com.itos.coui.dialog.InputDialog
 import com.itos.coui.dialog.LoadingDialog
 import androidx.compose.ui.platform.LocalUriHandler
-import com.ljj.PocketBench.notification.LiveUpdateController
 import top.yukonga.miuix.kmp.basic.Card as KsuStatusCard
 import top.yukonga.miuix.kmp.basic.CardDefaults as KsuCardDefaults
 import top.yukonga.miuix.kmp.basic.Text as KsuCardText
@@ -124,10 +149,7 @@ import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
 @Composable
 fun PocketBenchApp(
-    controller: LiveUpdateController,
     deviceMonitor: DeviceMonitorController,
-    onStart: () -> Unit,
-    onOpenPromotionSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onExitApp: () -> Unit,
     themeMode: String,
@@ -210,7 +232,7 @@ fun PocketBenchApp(
     } else {
         null
     }
-    val isSubPage = currentPage in setOf("search", "live", "device", "root", "contributors", "systemWebsites", "opensource", "coloros", "harmony", "originos", "myAdaptation", "adaptationHub", "deviceCatalog", "deviceCatalogVendor", "deviceCatalogSeries", "deviceCatalogProduct", "adaptation_coloros", "adaptation_harmony", "adaptation_originos", "adaptation_xiaomi", "adaptation_honor", "adaptation_apple", "rootResourcesCategory", "rootResourcesDetail", "opensourceExamples")
+    val isSubPage = currentPage in setOf("search", "device", "root", "contributors", "systemWebsites", "opensource", "coloros", "harmony", "originos", "myAdaptation", "adaptationHub", "deviceCatalog", "deviceCatalogVendor", "deviceCatalogSeries", "deviceCatalogProduct", "adaptation_coloros", "adaptation_harmony", "adaptation_originos", "adaptation_xiaomi", "adaptation_honor", "adaptation_apple", "rootResourcesCategory", "rootResourcesDetail", "opensourceExamples", "appVersion")
 
     fun tabIndexFor(page: String): Int = when (page) {
         "rootResources" -> 1
@@ -303,14 +325,14 @@ fun PocketBenchApp(
             TopAppBar(
                 title = {
                     val pageTitle = when (currentPage) {
+                        "home" -> ""
                         "search" -> "搜索"
-                        "live" -> "实况通知"
                         "device" -> "设备信息"
                         "root" -> "ROOT"
                         "contributors" -> "贡献人员"
                         "myAdaptation" -> "本机适配"
                         "systemWebsites" -> "各系统官网"
-                        "opensource" -> "开源与组件"
+                        "opensource" -> "引用"
                         "opensourceExamples" -> "官方依赖与示例"
                         "coloros" -> "ColorOS 17 适配"
                         "harmony" -> "HarmonyOS 7 适配"
@@ -327,8 +349,9 @@ fun PocketBenchApp(
                         "adaptation_harmony" -> "HarmonyOS 7"
                         "adaptation_originos" -> "OriginOS 7"
                         "adaptation_xiaomi" -> "Xiaomi HyperOS 4"
-                        "adaptation_honor" -> "荣耀 MagicOS 11"
-                        "adaptation_apple" -> "Apple iOS 27"
+                        "adaptation_honor" -> "MagicOS 11"
+                        "adaptation_apple" -> "iOS 27"
+                        "appVersion" -> "应用版本"
                         "settings" -> "设置"
                         else -> "PocketBench"
                     }
@@ -530,6 +553,15 @@ fun PocketBenchApp(
             }
         },
     ) { contentPadding ->
+        val pageBackdrop = rememberCouiBackdrop()
+        Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .couiBackdrop(pageBackdrop)
+                    .background(pageColors.background),
+            )
+            ProvideCouiBackdrop(pageBackdrop) {
         AnimatedContent(
             modifier = Modifier.fillMaxSize(),
                 targetState = currentPage,
@@ -575,7 +607,6 @@ fun PocketBenchApp(
                             navigate("deviceCatalogProduct")
                         },
                     )
-                    "live" -> LiveUpdatePage(controller, onStart)
                     "device" -> DeviceMonitorPage(deviceMonitor)
                     "root" -> RootPage(deviceMonitor)
                     "contributors" -> ContributorsPage()
@@ -610,13 +641,13 @@ fun PocketBenchApp(
                     "adaptation_harmony" -> HarmonyAdaptationPage(onOpenOfficial = { uriHandler.openUri("https://consumer.huawei.com/cn/support/harmonyos/models-7/") })
                     "adaptation_originos" -> OriginOsAdaptationPage(onOpenOfficial = { uriHandler.openUri("https://www.vivo.com.cn/originos/") })
                     "adaptation_xiaomi" -> RemoteAdaptationPage(section = "xiaomi", title = "Xiaomi HyperOS 4", onOpenOfficial = { uriHandler.openUri("https://os.mi.com/") })
-                    "adaptation_honor" -> RemoteAdaptationPage(section = "honor", title = "荣耀 MagicOS 11", onOpenOfficial = { uriHandler.openUri("https://www.honor.com/cn/magic-os/") })
-                    "adaptation_apple" -> RemoteAdaptationPage(section = "apple", title = "Apple iOS 27", onOpenOfficial = { uriHandler.openUri("https://support.apple.com/zh-cn/guide/iphone/iphe3fa5df43/27/ios/27") })
+                    "adaptation_honor" -> RemoteAdaptationPage(section = "honor", title = "MagicOS 11", onOpenOfficial = { uriHandler.openUri("https://www.honor.com/cn/magic-os/") })
+                    "adaptation_apple" -> RemoteAdaptationPage(section = "apple", title = "iOS 27", onOpenOfficial = { uriHandler.openUri("https://support.apple.com/zh-cn/guide/iphone/iphe3fa5df43/27/ios/27") })
+                    "appVersion" -> AppVersionPage(onOpenRepository = { uriHandler.openUri("https://github.com/liangfangfa0-afk/PocketBench") })
                     "settings" -> SettingsPage(
-                        controller = controller,
                         onOpenNotificationSettings = onOpenNotificationSettings,
-                        onOpenPromotionSettings = onOpenPromotionSettings,
                         onOpenSourceInfo = { navigate("opensource") },
+                        onOpenAppVersion = { navigate("appVersion") },
                         onCheckUpdate = {
                             updateDialogVisible = true
                             AppUpdateSession.check(context)
@@ -625,10 +656,8 @@ fun PocketBenchApp(
                         onThemeModeChange = onThemeModeChange,
                     )
                     else -> HomePage(
-                        controller = controller,
                         deviceMonitor = deviceMonitor,
-                        onStart = onStart,
-                        onOpenLiveUpdate = { navigate("live") },
+                        onOpenRoot = { navigate("root") },
                         onOpenDeviceMonitor = { deviceMonitor.refreshDeviceInfo(); navigate("device") },
                         onOpenMyAdaptation = { navigate("myAdaptation") },
                         onOpenAuthor = { uriHandler.openUri("https://www.coolapk.com/u/36837813") },
@@ -639,6 +668,8 @@ fun PocketBenchApp(
                     )
                 }
                 Spacer(Modifier.height(16.dp))
+            }
+        }
             }
         }
     }
@@ -947,11 +978,121 @@ private data class HomeShortcut(
 )
 
 @Composable
+private fun GlassCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Box(modifier.fillMaxWidth().padding(horizontal = CouiPageDefaults.horizontalMargin)) {
+        Column(
+            modifier = Modifier.fillMaxWidth().couiGlassPanel(shape = CouiPageDefaults.shape),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun GlassGroup(
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    footer: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = CouiPageDefaults.themeColors()
+    val topSpacing = if (title.isNullOrEmpty()) CouiPageDefaults.groupSpacing else CouiPageDefaults.categoryTopSpacing
+    Column(modifier.fillMaxWidth().padding(top = topSpacing)) {
+        if (!title.isNullOrEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp).heightIn(min = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    kind = CouiTextKind.GroupTitle,
+                    color = colors.summary,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Start,
+                )
+            }
+        }
+        GlassCard(content = content)
+        if (!footer.isNullOrEmpty()) {
+            Footer(text = footer, color = colors.summary)
+        }
+    }
+}
+
+@Composable
+private fun Group(
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    footer: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    GlassGroup(
+        modifier = modifier,
+        title = title,
+        footer = footer,
+        content = content,
+    )
+}
+
+@Composable
+private fun GlassChevron() {
+    CouiIcon(
+        imageVector = CouiIcons.Outlined.Send,
+        contentDescription = null,
+        modifier = Modifier.size(24.dp),
+        tint = Color.Unspecified,
+    )
+}
+
+@Composable
+private fun HomeBannerCarousel() {
+    val context = LocalContext.current
+    val banners = remember { listOf("banners/banner_02.webp", "banners/banner_01.webp", "banners/banner_03.webp") }
+    var bitmaps by remember { mutableStateOf<List<ImageBitmap?>>(List(banners.size) { null }) }
+    LaunchedEffect(context) {
+        bitmaps = withContext(Dispatchers.IO) {
+            banners.map { path ->
+                runCatching {
+                    context.assets.open(path).use { input ->
+                        BitmapFactory.decodeStream(input)?.asImageBitmap()
+                    }
+                }.getOrNull()
+            }
+        }
+    }
+    val pagerState = rememberPagerState(initialPage = 1, pageCount = { banners.size })
+    val cardColor = CouiPageDefaults.themeColors().card
+    Box(Modifier.fillMaxWidth().padding(horizontal = CouiPageDefaults.horizontalMargin).padding(top = 12.dp)) {
+        Box(Modifier.fillMaxWidth().couiGlassPanel(shape = CouiPageDefaults.shape)) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(6.dp)
+                    .aspectRatio(16f / 9f)
+                    .clip(CouiShape(18.dp)),
+            ) { page ->
+                Box(Modifier.fillMaxSize().background(cardColor)) {
+                    bitmaps.getOrNull(page)?.let { bitmap ->
+                        Image(
+                            bitmap = bitmap,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun HomePage(
-    controller: LiveUpdateController,
     deviceMonitor: DeviceMonitorController,
-    onStart: () -> Unit,
-    onOpenLiveUpdate: () -> Unit,
+    onOpenRoot: () -> Unit,
     onOpenDeviceMonitor: () -> Unit,
     onOpenMyAdaptation: () -> Unit,
     onOpenAuthor: () -> Unit,
@@ -963,10 +1104,16 @@ private fun HomePage(
     val tick = rememberTickHaptic()
     val rootStatusText = if (deviceMonitor.rootGranted) "已授权" else "未授权"
 
-    Group(
-        modifier = Modifier.clip(CouiShape(20.dp)),
-        title = "本机状态",
-    ) {
+    val shortcuts = listOf(
+        HomeShortcut("设备信息", CouiIcons.Filled.Phone, PageIconBlue) { tick(); onOpenDeviceMonitor() },
+        HomeShortcut("厂商机型", CouiIcons.Filled.Grid, PageIconGreen) { tick(); onOpenDeviceCatalog() },
+        HomeShortcut("适配名单", CouiIcons.Filled.AppUpdate, PageIconPurple) { tick(); onOpenAdaptationHub() },
+        HomeShortcut("系统官网", CouiIcons.Filled.BookOpen, PageIconOrange) { tick(); onOpenSystemWebsites() },
+    )
+
+    HomeBannerCarousel()
+
+    GlassGroup(title = "本机状态") {
         Item(
             icon = { PageItemIcon(CouiIcons.Filled.Phone, PageIconBlue) },
             iconSize = 26.dp,
@@ -993,24 +1140,23 @@ private fun HomePage(
             Text(text = "电池温度", kind = CouiTextKind.ItemTitle)
         }
         Item(
+            onClick = { tick(); onOpenRoot() },
             icon = { PageItemIcon(CouiIcons.Filled.ShieldCheck, PageIconPurple) },
             iconSize = 26.dp,
             summary = { Text(text = rootStatusText, kind = CouiTextKind.ItemSummary) },
+            trailing = { GlassChevron() },
         ) {
             Text(text = "ROOT 状态", kind = CouiTextKind.ItemTitle)
         }
     }
 
-    Group(
-        modifier = Modifier.clip(CouiShape(20.dp)),
-        title = "开发者与贡献人员",
-    ) {
+    GlassGroup(title = "开发者与贡献人员") {
         Item(
             onClick = { tick(); onOpenAuthor() },
             icon = { PageItemIcon(CouiIcons.Filled.Info, PageIconBlue) },
             iconSize = 26.dp,
             summary = { Text(text = "LJJ 的酷安主页", kind = CouiTextKind.ItemSummary) },
-            trailing = { Text(text = "前往", kind = CouiTextKind.ItemSummary) },
+            trailing = { GlassChevron() },
         ) {
             Text(text = "作者主页", kind = CouiTextKind.ItemTitle)
         }
@@ -1019,31 +1165,9 @@ private fun HomePage(
             icon = { PageItemIcon(CouiIcons.Filled.AppUpdate, PageIconGreen) },
             iconSize = 26.dp,
             summary = { Text(text = "感谢参与开发、测试与反馈的贡献者", kind = CouiTextKind.ItemSummary) },
-            trailing = { Text(text = "查看", kind = CouiTextKind.ItemSummary) },
+            trailing = { GlassChevron() },
         ) {
             Text(text = "贡献人员", kind = CouiTextKind.ItemTitle)
-        }
-    }
-
-    Group(
-        modifier = Modifier.clip(CouiShape(20.dp)),
-        title = "实况通知",
-    ) {
-        Item(
-            onClick = { tick(); onOpenLiveUpdate() },
-            icon = { PageItemIcon(CouiIcons.Filled.Bell, PageIconBlue) },
-            iconSize = 26.dp,
-            trailing = {
-                Switch(
-                    checked = controller.isRunning,
-                    onCheckedChange = { enabled ->
-                        tick()
-                        if (enabled) onStart() else controller.stop()
-                    },
-                )
-            },
-        ) {
-            Text(text = "实况通知", kind = CouiTextKind.ItemTitle)
         }
     }
 
@@ -1053,44 +1177,16 @@ private fun HomePage(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp),
     )
 
-    val shortcuts = listOf(
-        HomeShortcut("设备信息", CouiIcons.Filled.Phone, PageIconBlue) { tick(); onOpenDeviceMonitor() },
-        HomeShortcut("厂商机型", CouiIcons.Filled.Grid, PageIconGreen) { tick(); onOpenDeviceCatalog() },
-        HomeShortcut("适配名单", CouiIcons.Filled.AppUpdate, PageIconPurple) { tick(); onOpenAdaptationHub() },
-        HomeShortcut("系统官网", CouiIcons.Filled.BookOpen, PageIconOrange) { tick(); onOpenSystemWebsites() },
-    )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        shortcuts.chunked(2).forEach { rowEntries ->
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                rowEntries.forEach { shortcut ->
-                    Group(modifier = Modifier.weight(1f).height(108.dp).clip(CouiShape(20.dp))) {
-                        Item(
-                            modifier = Modifier.weight(1f),
-                            onClick = shortcut.onClick,
-                            contentPadding = PaddingValues(8.dp),
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                            ) {
-                                PageItemIcon(shortcut.icon, shortcut.tint)
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = shortcut.label,
-                                    kind = CouiTextKind.ItemTitle,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            }
-                        }
-                    }
-                }
-                if (rowEntries.size == 1) {
-                    Spacer(Modifier.weight(1f).height(108.dp))
+        shortcuts.forEach { shortcut ->
+            GlassCard {
+                Item(
+                    onClick = shortcut.onClick,
+                    icon = { PageItemIcon(shortcut.icon, shortcut.tint) },
+                    iconSize = 26.dp,
+                    trailing = { GlassChevron() },
+                ) {
+                    Text(text = shortcut.label, kind = CouiTextKind.ItemTitle)
                 }
             }
         }
@@ -1098,21 +1194,36 @@ private fun HomePage(
 }
 
 @Composable
-private fun ContributorAvatar(url: String) {
-    var image by remember(url) { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(url) {
-        if (url.isBlank()) return@LaunchedEffect
+private fun ContributorAvatar(url: String, id: String) {
+    val context = LocalContext.current
+    var image by remember(url, id) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(url, id) {
         image = withContext(Dispatchers.IO) {
-            runCatching {
-                val connection = URL(url).openConnection().apply {
-                    connectTimeout = 6_000
-                    readTimeout = 10_000
-                    setRequestProperty("User-Agent", "PocketBench/1.0")
-                }
-                connection.getInputStream().use { input ->
-                    BitmapFactory.decodeStream(input)?.asImageBitmap()
-                }
+            fun decode(open: () -> java.io.InputStream?): ImageBitmap? = runCatching {
+                open()?.use { input -> BitmapFactory.decodeStream(input)?.asImageBitmap() }
             }.getOrNull()
+            val localPath = when {
+                url.startsWith("avatars/") -> url
+                id.isNotBlank() -> "avatars/$id.webp"
+                else -> ""
+            }
+            val remote = if (url.startsWith("http")) {
+                decode {
+                    val connection = URL(url).openConnection().apply {
+                        connectTimeout = 6_000
+                        readTimeout = 10_000
+                        setRequestProperty("User-Agent", "PocketBench/1.0")
+                    }
+                    connection.getInputStream()
+                }
+            } else {
+                null
+            }
+            remote ?: if (localPath.isNotBlank()) {
+                decode { context.assets.open(localPath) }
+            } else {
+                null
+            }
         }
     }
     Box(
@@ -1158,11 +1269,9 @@ private fun ContributorsPage() {
     }
 
     val title = data.optString("title").trim().ifBlank { "贡献人员" }
-    val footer = data.optString("footer").trim()
-        .ifBlank { "感谢参与 PocketBench 开发、测试、反馈与建议的每一位。" }
     val contributors = data.optJSONArray("contributors")
 
-    Group(title = title, footer = footer) {
+    Group(title = title) {
         if (contributors == null || contributors.length() == 0) {
             Item {
                 Text(text = "暂无贡献人员", kind = CouiTextKind.ItemSummary)
@@ -1173,10 +1282,11 @@ private fun ContributorsPage() {
                 val name = contributor.optString("name").trim()
                 val role = contributor.optString("role").trim()
                 if (name.isBlank()) continue
+                val id = contributor.optString("id").trim()
                 val avatar = contributor.optString("avatar").trim()
                 val qq = contributor.optString("qq").trim()
                 Item(
-                    icon = { ContributorAvatar(avatar) },
+                    icon = { ContributorAvatar(avatar, id) },
                     iconSize = 52.dp,
                     summary = {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1192,19 +1302,6 @@ private fun ContributorsPage() {
             }
         }
     }
-
-    val notes = data.optJSONArray("notes")
-    if (notes != null && notes.length() > 0) {
-        Group(title = "说明", footer = "贡献名单会持续整理；感谢所有帮助过 PocketBench 的人。") {
-            for (index in 0 until notes.length()) {
-                val note = notes.optString(index).trim()
-                if (note.isBlank()) continue
-                Item {
-                    Text(text = note, kind = CouiTextKind.ItemSummary)
-                }
-            }
-        }
-    }
 }
 
 @Composable
@@ -1215,7 +1312,7 @@ private fun GlobalSearchPage(
     onOpenProduct: (String) -> Unit,
 ) {
     if (query.isBlank()) {
-        Group(title = "搜索", footer = "点击顶部搜索栏，输入资源、厂商或机型关键词。") {
+        Group {
             Item(onClick = onOpenSearch) {
                 Text(text = "搜索资源、厂商、机型", kind = CouiTextKind.ItemTitle)
             }
@@ -1229,6 +1326,12 @@ private fun GlobalSearchPage(
     }
 }
 
+private data class GlobalSearchHits(
+    val resources: List<JSONObject>,
+    val products: List<JSONObject>,
+    val categoryNames: Map<String, String>,
+)
+
 @Composable
 private fun GlobalSearchResults(
     query: String,
@@ -1238,48 +1341,79 @@ private fun GlobalSearchResults(
     val rootCatalog = rememberCloudCatalog(RootCatalogSpec)
     val deviceCatalog = rememberCloudCatalog(DeviceCatalogSpec)
     val q = query.trim()
-    val rootData = rootCatalog.payload?.parsed ?: JSONObject()
-    val deviceData = deviceCatalog.payload?.parsed ?: JSONObject()
-    val categories = rootData.optJSONArray("categories") ?: JSONArray()
-    val categoryNames = (0 until categories.length()).mapNotNull { index ->
-        categories.optJSONObject(index)?.let { category ->
-            category.optString("id") to category.optString("name")
+    val emptyData = remember { JSONObject() }
+    val rootData = rootCatalog.payload?.parsed ?: emptyData
+    val deviceData = deviceCatalog.payload?.parsed ?: emptyData
+    var hits by remember(q) { mutableStateOf<GlobalSearchHits?>(null) }
+    LaunchedEffect(q, rootData, deviceData) {
+        if (q.isBlank()) {
+            hits = GlobalSearchHits(emptyList(), emptyList(), emptyMap())
+            return@LaunchedEffect
         }
-    }.toMap()
-    val resources = rootData.optJSONArray("resources") ?: JSONArray()
-    val resourceHits = (0 until resources.length())
-        .mapNotNull { resources.optJSONObject(it) }
-        .filter { item ->
-            catalogMatches(
-                q,
-                item.optString("name"),
-                item.optString("description"),
-                categoryNames[item.optString("category_id")],
-                resourceSearchText(item),
-            )
-        }
+        hits = withContext(Dispatchers.Default) {
+            kotlinx.coroutines.delay(120)
+            val searchQuery = buildSearchQuery(q)
+            val categories = rootData.optJSONArray("categories") ?: JSONArray()
+            val categoryNames = (0 until categories.length()).mapNotNull { index ->
+                categories.optJSONObject(index)?.let { category ->
+                    category.optString("id") to category.optString("name")
+                }
+            }.toMap()
+            val resources = rootData.optJSONArray("resources") ?: JSONArray()
+            val resourceHits = (0 until resources.length())
+                .mapNotNull { resources.optJSONObject(it) }
+                .map { item ->
+                    item to catalogMatchScore(
+                        searchQuery,
+                        item.optString("name"),
+                        item.optString("description"),
+                        categoryNames[item.optString("category_id")],
+                        resourceSearchText(item),
+                    )
+                }
+                .filter { it.second > 0 }
+                .sortedByDescending { it.second }
+                .map { it.first }
 
-    val vendors = deviceData.optJSONArray("vendors") ?: JSONArray()
-    val vendorNames = (0 until vendors.length()).mapNotNull { index ->
-        vendors.optJSONObject(index)?.let { vendor ->
-            vendor.optString("id") to vendor.optString("name")
+            val vendors = deviceData.optJSONArray("vendors") ?: JSONArray()
+            val vendorNames = (0 until vendors.length()).mapNotNull { index ->
+                vendors.optJSONObject(index)?.let { vendor ->
+                    vendor.optString("id") to vendor.optString("name")
+                }
+            }.toMap()
+            val products = deviceData.optJSONArray("products") ?: JSONArray()
+            val productHits = (0 until products.length())
+                .mapNotNull { products.optJSONObject(it) }
+                .map { product ->
+                    product to catalogMatchScore(
+                        searchQuery,
+                        product.optString("name"),
+                        product.optString("model"),
+                        product.optString("series"),
+                        product.optString("vendor"),
+                        vendorNames[product.optString("vendor")],
+                        product.optString("launch"),
+                        product.optString("market"),
+                    )
+                }
+                .filter { it.second > 0 }
+                .sortedByDescending { it.second }
+                .map { it.first }
+            GlobalSearchHits(resourceHits, productHits, categoryNames)
         }
-    }.toMap()
-    val products = deviceData.optJSONArray("products") ?: JSONArray()
-    val productHits = (0 until products.length())
-        .mapNotNull { products.optJSONObject(it) }
-        .filter { product ->
-            catalogMatches(
-                q,
-                product.optString("name"),
-                product.optString("model"),
-                product.optString("series"),
-                product.optString("vendor"),
-                vendorNames[product.optString("vendor")],
-                product.optString("launch"),
-                product.optString("market"),
-            )
+    }
+
+    val current = hits
+    if (current == null) {
+        Group(title = "搜索结果") {
+            Item { Text(text = "正在搜索…", kind = CouiTextKind.ItemSummary) }
         }
+        return
+    }
+
+    val categoryNames = current.categoryNames
+    val resourceHits = current.resources
+    val productHits = current.products
 
     if (resourceHits.isEmpty() && productHits.isEmpty()) {
         Group(title = "搜索结果") {
@@ -1345,29 +1479,179 @@ private fun resourceSearchText(item: JSONObject): String {
     return parts.joinToString(" ")
 }
 
-private fun catalogMatches(query: String, vararg candidates: String?): Boolean {
+private class SearchTextFeatures(
+    val normalized: String,
+    val pinyinTokens: List<String>,
+    val pinyin: String,
+    val initials: String,
+)
+
+private object SearchPinyin {
+    private class Transliterators(val hanLatin: Transliterator?, val latinAscii: Transliterator?)
+
+    private val transliterators = ThreadLocal.withInitial {
+        Transliterators(
+            hanLatin = runCatching { Transliterator.getInstance("Han-Latin") }.getOrNull(),
+            latinAscii = runCatching { Transliterator.getInstance("Latin-ASCII") }.getOrNull(),
+        )
+    }
+
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, SearchTextFeatures>()
+    private val blankFeatures = SearchTextFeatures("", emptyList(), "", "")
+
+    fun features(value: String): SearchTextFeatures {
+        if (value.isEmpty()) return blankFeatures
+        cache[value]?.let { return it }
+        val pair = transliterators.get() ?: Transliterators(null, null)
+        val hanConverted = pair.hanLatin?.let { transliterator ->
+            runCatching { transliterator.transliterate(value) }.getOrDefault(value)
+        } ?: value
+        val raw = pair.latinAscii?.let { transliterator ->
+            runCatching { transliterator.transliterate(hanConverted) }.getOrDefault(hanConverted)
+        } ?: hanConverted
+        val tokens = raw.lowercase()
+            .replace('ü', 'v')
+            .split(Regex("[^a-z0-9]+"))
+            .filter { it.isNotEmpty() }
+        val computed = SearchTextFeatures(
+            normalized = normalizeSearch(value),
+            pinyinTokens = tokens,
+            pinyin = tokens.joinToString(""),
+            initials = tokens.joinToString("") { it.take(1) },
+        )
+        if (cache.size > 16000) cache.clear()
+        cache.putIfAbsent(value, computed)
+        return computed
+    }
+
+    fun syllables(value: String): List<String> = features(value).pinyinTokens
+
+    fun compact(value: String): String = features(value).pinyin
+
+    fun initials(value: String): String = features(value).initials
+}
+
+private fun normalizeSearch(value: String): String = value
+    .lowercase()
+    .replace('ü', 'v')
+    .filter { it.isLetterOrDigit() }
+
+private data class SearchQuerySpec(
+    val normalized: String,
+    val pinyin: String,
+    val termSpecs: List<Pair<String, String>>,
+)
+
+private fun buildSearchQuery(query: String): SearchQuerySpec {
     val rawQuery = query.trim()
-    if (rawQuery.isBlank()) return true
-
-    fun normalize(value: String): String = value
-        .lowercase()
-        .filter { it.isLetterOrDigit() }
-
-    val normalizedQuery = normalize(rawQuery)
+    if (rawQuery.isBlank()) return SearchQuerySpec("", "", emptyList())
+    val normalizedQuery = normalizeSearch(rawQuery)
+    if (normalizedQuery.isBlank()) return SearchQuerySpec("", "", emptyList())
     val terms = rawQuery
         .split(Regex("[\\s，。；;、,|/]+"))
-        .map(::normalize)
+        .map(::normalizeSearch)
         .filter { it.isNotBlank() }
         .ifEmpty { listOf(normalizedQuery) }
+    return SearchQuerySpec(
+        normalized = normalizedQuery,
+        pinyin = SearchPinyin.compact(rawQuery),
+        termSpecs = terms.map { it to SearchPinyin.compact(it) },
+    )
+}
 
-    return candidates
-        .filterNotNull()
-        .map(::normalize)
-        .filter { it.isNotBlank() }
-        .any { candidate ->
-            candidate.contains(normalizedQuery) ||
-                terms.any { term -> candidate.contains(term) }
+private fun withinEditDistance(left: String, right: String, maxDistance: Int): Boolean {
+    if (abs(left.length - right.length) > maxDistance) return false
+    var previous = IntArray(right.length + 1) { it }
+    var current = IntArray(right.length + 1)
+    for (i in 1..left.length) {
+        current[0] = i
+        var rowMin = current[0]
+        for (j in 1..right.length) {
+            val cost = if (left[i - 1] == right[j - 1]) 0 else 1
+            current[j] = minOf(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
+            if (current[j] < rowMin) rowMin = current[j]
         }
+        if (rowMin > maxDistance) return false
+        val swap = previous
+        previous = current
+        current = swap
+    }
+    return previous[right.length] <= maxDistance
+}
+
+private fun singleFieldMatchScore(
+    normalizedQuery: String,
+    pinyinQuery: String,
+    candidate: String,
+    allowFuzzy: Boolean,
+): Int {
+    val features = SearchPinyin.features(candidate)
+    val normalizedCandidate = features.normalized
+    if (normalizedCandidate.isBlank()) return 0
+    var score = when {
+        normalizedCandidate == normalizedQuery -> 120
+        normalizedCandidate.startsWith(normalizedQuery) -> 100
+        normalizedCandidate.contains(normalizedQuery) -> 80
+        else -> 0
+    }
+    val pinyinTokens = features.pinyinTokens
+    val pinyinCandidate = features.pinyin
+    if (pinyinQuery.isNotBlank() && pinyinCandidate.isNotBlank()) {
+        when {
+            pinyinCandidate == pinyinQuery -> score = maxOf(score, 105)
+            pinyinCandidate.startsWith(pinyinQuery) -> score = maxOf(score, 85)
+            pinyinQuery.length >= 2 && pinyinTokens.any { it == pinyinQuery } -> score = maxOf(score, 88)
+            pinyinQuery.length >= 3 && pinyinCandidate.contains(pinyinQuery) -> score = maxOf(score, 62)
+        }
+    }
+    val asciiQuery = normalizedQuery.all { it.code < 128 }
+    if (asciiQuery && normalizedQuery.length in 2..8) {
+        val initials = features.initials
+        when {
+            initials == normalizedQuery -> score = maxOf(score, 92)
+            initials.startsWith(normalizedQuery) -> score = maxOf(score, 70)
+        }
+    }
+    if (score == 0 && allowFuzzy && normalizedQuery.length >= 4) {
+        val tokens = normalizedCandidate
+            .split(Regex("[^a-z0-9\\u4e00-\\u9fff]+"))
+            .filter { it.isNotBlank() }
+        if (tokens.any { it.length >= 3 && withinEditDistance(normalizedQuery, it, 1) }) {
+            score = 45
+        } else if (asciiQuery && pinyinQuery.length >= 4 && pinyinCandidate.isNotBlank() &&
+            withinEditDistance(pinyinQuery, pinyinCandidate, 1)
+        ) {
+            score = 40
+        }
+    }
+    return score
+}
+
+private fun catalogMatchScore(query: SearchQuerySpec, vararg candidates: String?): Int {
+    if (query.normalized.isBlank()) return 1
+    var best = 0
+    for (candidate in candidates) {
+        if (candidate.isNullOrBlank()) continue
+        var score = singleFieldMatchScore(
+            query.normalized,
+            query.pinyin,
+            candidate,
+            allowFuzzy = query.termSpecs.size == 1,
+        )
+        if (query.termSpecs.size > 1) {
+            val termScores = query.termSpecs.map { (term, termPinyin) ->
+                singleFieldMatchScore(term, termPinyin, candidate, allowFuzzy = false)
+            }
+            score = if (termScores.all { it > 0 }) maxOf(score, termScores.min()) else 0
+        }
+        if (score > best) best = score
+    }
+    return best
+}
+
+private fun catalogMatches(query: String, vararg candidates: String?): Boolean {
+    if (query.isBlank()) return true
+    return catalogMatchScore(buildSearchQuery(query), *candidates) > 0
 }
 
 @Composable
@@ -1382,20 +1666,26 @@ private fun DeviceCatalogPage(
         val vendorNames = (0 until vendors.length()).mapNotNull { index ->
             vendors.optJSONObject(index)?.let { it.optString("id") to it.optString("name") }
         }.toMap()
+        val searchSpec = buildSearchQuery(query)
 
         if (query.isNotBlank()) {
-            val results = (0 until products.length()).mapNotNull { products.optJSONObject(it) }.filter { product ->
-                catalogMatches(
-                    query,
-                    product.optString("name"),
-                    product.optString("model"),
-                    product.optString("series"),
-                    product.optString("vendor"),
-                    vendorNames[product.optString("vendor")],
-                    product.optString("launch"),
-                    product.optString("market"),
-                )
-            }
+            val results = (0 until products.length())
+                .mapNotNull { products.optJSONObject(it) }
+                .map { product ->
+                    product to catalogMatchScore(
+                        searchSpec,
+                        product.optString("name"),
+                        product.optString("model"),
+                        product.optString("series"),
+                        product.optString("vendor"),
+                        vendorNames[product.optString("vendor")],
+                        product.optString("launch"),
+                        product.optString("market"),
+                    )
+                }
+                .filter { it.second > 0 }
+                .sortedByDescending { it.second }
+                .map { it.first }
             Group(title = "搜索结果") {
                 if (results.isEmpty()) {
                     Item { Text(text = "没有找到匹配的已收录机型", kind = CouiTextKind.ItemSummary) }
@@ -1453,7 +1743,15 @@ private fun DeviceCatalogVendorPage(
         val vendorProducts = (0 until products.length())
             .mapNotNull { products.optJSONObject(it) }
             .filter { it.optString("vendor") == vendorId }
-        Group(title = vendorName, footer = "选择系列，进入独立机型目录") {
+        val searchSpec = buildSearchQuery(query)
+        val vendorProductSearchFields = vendorProducts.flatMap { product ->
+            listOf(
+                product.optString("series"),
+                product.optString("name"),
+                product.optString("model"),
+            )
+        }.toTypedArray()
+        Group(title = vendorName) {
             val seriesNames = (0 until vendorSeries.length())
                 .map { vendorSeries.optString(it).trim() }
                 .filter { it.isNotBlank() }
@@ -1470,19 +1768,13 @@ private fun DeviceCatalogVendorPage(
                                     it.isDigit() || it.isWhitespace() || it == '-'
                                 } == true)
                     }
-                    if (!catalogMatches(
-                            query,
+                    if (catalogMatchScore(
+                            searchSpec,
                             seriesName,
                             vendorName,
                             vendorId,
-                            *vendorProducts.flatMap { product ->
-                                listOf(
-                                    product.optString("series"),
-                                    product.optString("name"),
-                                    product.optString("model"),
-                                )
-                            }.toTypedArray(),
-                        )
+                            *vendorProductSearchFields,
+                        ) <= 0
                     ) continue
                     Item(
                         onClick = { onOpenSeries(seriesName) },
@@ -1517,6 +1809,7 @@ private fun DeviceCatalogSeriesPage(
             ?.optString("name")
             .orEmpty()
         val seriesKey = seriesName.removeSuffix(" 系列").trim()
+        val searchSpec = buildSearchQuery(query)
         val seriesProducts = (0 until products.length())
             .mapNotNull { products.optJSONObject(it) }
             .filter { product ->
@@ -1529,8 +1822,8 @@ private fun DeviceCatalogSeriesPage(
                             } == true))
             }
             .filter { product ->
-                catalogMatches(
-                    query,
+                catalogMatchScore(
+                    searchSpec,
                     product.optString("name"),
                     product.optString("model"),
                     product.optString("series"),
@@ -1538,7 +1831,7 @@ private fun DeviceCatalogSeriesPage(
                     vendorId,
                     product.optString("launch"),
                     product.optString("market"),
-                )
+                ) > 0
             }
         Group(title = "$vendorName · $seriesName", footer = "共 ${seriesProducts.size} 款已收录机型") {
             if (seriesProducts.isEmpty()) {
@@ -1665,24 +1958,41 @@ private fun DeviceCatalogProductPage(productId: String) {
 }
 
 @Composable
+private fun formatUpdatedTime(raw: String): String {
+    val text = raw.trim()
+    if (text.isBlank()) return "未知"
+    val match = Regex("""(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?""").find(text) ?: return text
+    val date = "${match.groupValues[1]}年${match.groupValues[2].toInt()}月${match.groupValues[3].toInt()}日"
+    val hour = match.groupValues[4].toIntOrNull()
+    val minute = match.groupValues[5]
+    return if (hour != null && minute.isNotBlank()) {
+        "$date ${hour.toString().padStart(2, '0')}:$minute"
+    } else {
+        date
+    }
+}
+
+@Composable
 private fun CatalogStatusGroup(
     title: String,
     action: String,
     state: CloudCatalogUi,
 ) {
     val payload = state.payload
-    Group(
-        title = title,
+    GlassGroup(
+        title = title.takeIf { it.isNotBlank() },
         footer = when {
-            state.loading && payload != null -> "正在同步云端目录；当前显示 ${payload.source} 版本 ${payload.version}"
+            state.loading && payload != null -> "正在同步云端目录；当前版本 ${payload.version}"
             state.loading -> "正在同步云端目录…"
-            state.error.isNotBlank() && payload != null -> "${state.error}；当前显示 ${payload.source} 版本 ${payload.version}"
+            payload != null -> "版本 ${payload.version}\n更新于 ${formatUpdatedTime(payload.updatedAt)}"
             state.error.isNotBlank() -> state.error
-            payload != null -> "${payload.source} · 版本 ${payload.version} · 更新于 ${payload.updatedAt.ifBlank { "未知" }}"
             else -> "目录尚未就绪"
         },
     ) {
-        Item(onClick = state.refresh) {
+        Item(
+            onClick = state.refresh,
+            trailing = { GlassChevron() },
+        ) {
             Text(text = if (state.loading) "正在更新…" else action, kind = CouiTextKind.ItemTitle)
         }
     }
@@ -1707,175 +2017,55 @@ private fun AdaptationHubPage(
     onOpenMyAdaptation: () -> Unit,
     onOpenSystem: (String) -> Unit,
 ) {
-    Group(title = "本机") {
+    GlassGroup(title = "本机") {
         Item(
             onClick = onOpenMyAdaptation,
             icon = { PageItemIcon(CouiIcons.Filled.Phone, PageIconBlue) },
             iconSize = 26.dp,
             summary = { Text(text = "读取当前机型，自动匹配厂商公开名单和推送批次", kind = CouiTextKind.ItemSummary) },
+            trailing = { GlassChevron() },
         ) {
             Text(text = "本机适配查询", kind = CouiTextKind.ItemTitle)
         }
     }
-    Group(title = "OPPO") {
-        Item(onClick = { onOpenSystem("adaptation_coloros") }, summary = { Text(text = "ColorOS 17 · 官方升级计划", kind = CouiTextKind.ItemSummary) }) { Text(text = "ColorOS 17", kind = CouiTextKind.ItemTitle) }
-    }
-    Group(title = "华为") {
-        Item(onClick = { onOpenSystem("adaptation_harmony") }, summary = { Text(text = "HarmonyOS 7 · 正式版与公测版支持机型", kind = CouiTextKind.ItemSummary) }) { Text(text = "HarmonyOS 7", kind = CouiTextKind.ItemTitle) }
-    }
-    Group(title = "vivo") {
-        Item(onClick = { onOpenSystem("adaptation_originos") }, summary = { Text(text = "OriginOS 7 · vivo 与 iQOO 官方升级计划", kind = CouiTextKind.ItemSummary) }) { Text(text = "OriginOS 7", kind = CouiTextKind.ItemTitle) }
-    }
-    Group(title = "小米") {
-        Item(onClick = { onOpenSystem("adaptation_xiaomi") }, summary = { Text(text = "Xiaomi HyperOS 4 · 官方 Beta 推送计划", kind = CouiTextKind.ItemSummary) }) { Text(text = "Xiaomi HyperOS 4", kind = CouiTextKind.ItemTitle) }
-    }
-    Group(title = "荣耀") {
-        Item(onClick = { onOpenSystem("adaptation_honor") }, summary = { Text(text = "荣耀 MagicOS 11 · 官方升级计划", kind = CouiTextKind.ItemSummary) }) { Text(text = "荣耀 MagicOS 11", kind = CouiTextKind.ItemTitle) }
-    }
-    Group(title = "Apple") {
-        Item(onClick = { onOpenSystem("adaptation_apple") }, summary = { Text(text = "iOS 27 · Apple 官方兼容机型名单", kind = CouiTextKind.ItemSummary) }) { Text(text = "iOS 27", kind = CouiTextKind.ItemTitle) }
+    val brands = listOf(
+        Triple("OPPO", "ColorOS 官方适配计划", "adaptation_coloros"),
+        Triple("HUAWEI", "HarmonyOS 官方适配计划", "adaptation_harmony"),
+        Triple("vivo", "OriginOS 官方适配计划", "adaptation_originos"),
+        Triple("Xiaomi", "Xiaomi HyperOS 官方适配计划", "adaptation_xiaomi"),
+        Triple("HONOR", "MagicOS 官方适配计划", "adaptation_honor"),
+        Triple("Apple", "iOS 官方适配计划", "adaptation_apple"),
+    )
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = CouiPageDefaults.horizontalMargin).padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        brands.forEach { (brand, plan, route) ->
+            Column(Modifier.fillMaxWidth().couiGlassPanel(shape = CouiPageDefaults.shape)) {
+                Item(
+                    onClick = { onOpenSystem(route) },
+                    summary = { Text(text = plan, kind = CouiTextKind.ItemSummary) },
+                    trailing = { GlassChevron() },
+                ) {
+                    Text(text = brand, kind = CouiTextKind.ItemTitle)
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun LiveUpdatePage(controller: LiveUpdateController, onStart: () -> Unit) {
-    val tick = rememberTickHaptic()
-    var editingField by rememberSaveable { mutableStateOf("") }
-    val editingValue = rememberTextFieldState()
-
-    fun edit(field: String, value: String) {
-        editingField = field
-        editingValue.setTextAndPlaceCursorAtEnd(value)
-    }
-
-    Group(
-        title = "实况通知",
-        footer = "本页面只负责配置和控制；通知内容、状态栏展示及实况通知呈现均由 Android 系统处理。",
-    ) {
-        Item(
-            summary = {
-                Text(
-                    text = if (controller.isRunning) "原生通知正在运行" else "尚未发布原生通知",
-                    kind = CouiTextKind.ItemSummary,
-                )
-            },
-            trailing = {
-                Switch(
-                    checked = controller.isRunning,
-                    onCheckedChange = { enabled ->
-                        if (enabled) onStart() else controller.stop()
-                    },
-                )
-            },
-        ) {
-            Text(text = "启用实况通知", kind = CouiTextKind.ItemTitle)
-        }
-    }
-
-    Group(title = "通知内容", footer = "短文本建议控制在 7 个字符以内，系统会根据设备界面决定展示方式。") {
-        Item(
-            onClick = { edit("title", controller.title) },
-            summary = { Text(text = controller.title, kind = CouiTextKind.ItemSummary) },
-            trailing = { Text(text = "编辑", kind = CouiTextKind.ItemSummary) },
-        ) {
-            Text(text = "标题", kind = CouiTextKind.ItemTitle)
-        }
-        Item(
-            onClick = { edit("shortText", controller.shortText) },
-            summary = { Text(text = controller.shortText, kind = CouiTextKind.ItemSummary) },
-            trailing = { Text(text = "编辑", kind = CouiTextKind.ItemSummary) },
-        ) {
-            Text(text = "短文本", kind = CouiTextKind.ItemTitle)
-        }
-    }
-
-    Group(title = "操作") {
-        Item(
-            onClick = { tick(); onStart() },
-            summary = { Text(text = "发布或更新 Android 原生实况通知", kind = CouiTextKind.ItemSummary) },
-        ) {
-            Text(text = "启动 / 更新", kind = CouiTextKind.ItemTitle)
-        }
-        Item(
-            onClick = { tick(); controller.stop() },
-            summary = { Text(text = "取消当前 PocketBench 系统通知", kind = CouiTextKind.ItemSummary) },
-        ) {
-            Text(text = "停止实况通知", kind = CouiTextKind.ItemTitle)
-        }
-    }
-
-    Group(title = "系统状态") {
-        StatusItem("通知状态", if (controller.isRunning) "正在运行" else "未启动")
-        StatusItem(
-            "实况通知授权",
-            if (Build.VERSION.SDK_INT < 36) "当前系统版本不支持" else if (controller.canPromote) "已允许" else "未允许",
-        )
-        StatusItem("系统提升条件", if (controller.isPromotable) "符合" else "尚未确认")
-        StatusItem("系统提升结果", if (controller.isPromoted) "已提升" else "尚未提升")
-        Item(
-            onClick = { tick(); controller.refreshStatus() },
-            summary = { Text(text = "重新读取系统返回的通知状态", kind = CouiTextKind.ItemSummary) },
-        ) {
-            Text(text = "刷新状态", kind = CouiTextKind.ItemTitle)
-        }
-    }
-
-    Group(
-        title = "使用说明",
-        footer = "实况通知由 Android 系统负责创建和渲染；PocketBench 只提交标题和短文本，并读取系统返回的授权与提升状态。",
-    ) {
-        Item { Text(text = "1. 先在上方开启实况通知；首次启动时按系统提示授予通知权限。", kind = CouiTextKind.ItemSummary) }
-        Item { Text(text = "2. 在通知内容中编辑标题和短文本。", kind = CouiTextKind.ItemSummary) }
-        Item { Text(text = "3. 点击启动 / 更新发布或更新系统通知；点击停止实况通知取消通知。", kind = CouiTextKind.ItemSummary) }
-        Item { Text(text = "4. 若系统未提升为实况通知，请到设置页检查系统授权；是否显示由 Android 版本和设备策略决定。", kind = CouiTextKind.ItemSummary) }
-    }
-
-    if (editingField.isNotEmpty()) {
-        val field = editingField
-        InputDialog(
-            state = editingValue,
-            onDismissRequest = { editingField = "" },
-            confirmAction = CouiDialogAction(
-                text = "保存",
-                onClick = {
-                    when (field) {
-                        "title" -> controller.updateTitle(editingValue.text.toString())
-                        "shortText" -> controller.updateShortText(editingValue.text.toString())
-                    }
-                    editingField = ""
-                },
-            ),
-            dismissAction = CouiDialogAction(
-                text = "取消",
-                onClick = { editingField = "" },
-            ),
-            clearContentDescription = "清除输入",
-            title = if (field == "title") "编辑通知标题" else "编辑短文本",
-            placeholder = if (field == "title") "输入通知标题" else "输入短文本",
-            themeTint = Color.Transparent,
-        )
-    }
-}
-
-@Composable
-private fun DeviceMonitorPage(controller: DeviceMonitorController) {    controller.deviceInfoSections.forEach { section ->
+private fun DeviceMonitorPage(controller: DeviceMonitorController) {
+    controller.deviceInfoSections.forEach { section ->
         Group(title = section.first) {
             section.second.forEach { row -> DeviceInfoStatusItem(row.first, row.second) }
         }
     }
-    Group(title = "受系统权限限制的信息", footer = "Android 会限制应用读取部分唯一标识和受保护数据；这些项目不会伪造或猜测。") {
-        DeviceInfoStatusItem("IMEI / MEID", "普通应用不可读取：受 Android 电话权限与系统签名限制")
-        DeviceInfoStatusItem("设备序列号", "普通应用不可读取：受 Android 隐私权限限制")
-        DeviceInfoStatusItem("Wi-Fi / 蓝牙 MAC", "系统通常返回随机化地址或限制访问")
-        DeviceInfoStatusItem("完整进程与内核细节", "需要 ROOT 或系统级权限")
-        DeviceInfoStatusItem("GPU 具体型号", "系统未提供统一公开查询接口，当前设备可能无法读取")
-    }
-    Group(title = "ROOT 信息") {
-        DeviceInfoStatusItem("ROOT 信息", if (controller.rootGranted) "已读取" else "未读取")
-    }
     Group(title = "操作") {
-        Item(onClick = controller::refreshDeviceInfo,
-            summary = { Text(text = "重新读取 Android 系统公开接口提供的设备数据", kind = CouiTextKind.ItemSummary) }) {
+        Item(
+            onClick = controller::refreshDeviceInfo,
+            summary = { Text(text = "重新读取 Android 系统公开接口提供的设备数据", kind = CouiTextKind.ItemSummary) },
+        ) {
             Text(text = "刷新设备信息", kind = CouiTextKind.ItemTitle)
         }
     }
@@ -1884,9 +2074,18 @@ private fun DeviceMonitorPage(controller: DeviceMonitorController) {    controll
 @Composable
 private fun DeviceInfoStatusItem(label: String, value: String) {
     Item(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(text = label, kind = CouiTextKind.ItemTitle)
-            Text(text = value, kind = CouiTextKind.ItemSummary)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = label, kind = CouiTextKind.ItemTitle, modifier = Modifier.weight(1f))
+            Text(
+                text = value,
+                kind = CouiTextKind.ItemSummary,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1.35f),
+            )
         }
     }
 }
@@ -1894,119 +2093,110 @@ private fun DeviceInfoStatusItem(label: String, value: String) {
 @Composable
 private fun RootPage(controller: DeviceMonitorController) {
     val tick = rememberTickHaptic()
-    Group(
-        title = "ROOT",
-        footer = when {
-            controller.rootGranted -> "SU 已返回 UID 0，PocketBench ROOT 权限可用。"
-            controller.isCheckingRoot -> "正在自动检测此前授权的 ROOT 状态…"
-            else -> "首次使用请点击授权，由本机 ROOT 管理器确认。"
-        },
-    ) {
+    GlassGroup {
         if (controller.rootGranted) {
-            MiuixTheme {
-                KsuStatusCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(112.dp),
-                    colors = KsuCardDefaults.defaultColors(color = Color(0xFFDFFAE4)),
-                    onClick = {},
-                    showIndication = true,
-                    pressFeedbackType = PressFeedbackType.Tilt,
-                ) {
-                    Box(
+            Box(Modifier.fillMaxWidth().padding(12.dp)) {
+                MiuixTheme {
+                    KsuStatusCard(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                            .fillMaxWidth()
+                            .height(112.dp),
+                        colors = KsuCardDefaults.defaultColors(color = Color(0xFFDFFAE4)),
+                        onClick = {},
+                        showIndication = true,
+                        pressFeedbackType = PressFeedbackType.Tilt,
                     ) {
-                        KsuCardText(
-                            text = "工作中",
-                            fontSize = 22.sp,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                            color = Color(0xFF176B35),
-                        )
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .offset(18.dp, 22.dp),
-                            contentAlignment = androidx.compose.ui.Alignment.BottomEnd,
+                                .padding(horizontal = 18.dp, vertical = 14.dp),
                         ) {
-                            KsuIcon(
-                                modifier = Modifier.size(88.dp),
-                                imageVector = CouiIcons.Filled.ShieldCheck,
-                                tint = Color(0xFF36D167),
-                                contentDescription = null,
+                            KsuCardText(
+                                text = "工作中",
+                                fontSize = 22.sp,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                                color = Color(0xFF176B35),
                             )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .offset(18.dp, 22.dp),
+                                contentAlignment = androidx.compose.ui.Alignment.BottomEnd,
+                            ) {
+                                KsuIcon(
+                                    modifier = Modifier.size(88.dp),
+                                    imageVector = CouiIcons.Filled.ShieldCheck,
+                                    tint = Color(0xFF36D167),
+                                    contentDescription = null,
+                                )
+                            }
                         }
                     }
                 }
             }
         } else {
-            Item(
-                onClick = {
-                    tick()
-                    controller.requestRootAuthorization()
-                },
-                enabled = !controller.isCheckingRoot,
-                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
-            ) {
-                Text(
-                    text = if (controller.isCheckingRoot) "检测中…" else "授权",
-                    kind = CouiTextKind.ItemTitle,
-                    color = Color(0xFF2878E8),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+                Button(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    onClick = {
+                        tick()
+                        controller.requestRootAuthorization()
+                    },
+                    enabled = !controller.isCheckingRoot,
+                    style = CouiButtonStyle.Primary,
+                ) {
+                    Text(
+                        text = if (controller.isCheckingRoot) "检测中…" else "授权",
+                        kind = CouiTextKind.Button,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }
 
     Group(title = "设备信息") {
-        StatusItem("机型", Build.MODEL.orEmpty().ifBlank { "系统未提供" })
+        StatusItem("设备型号", Build.MODEL.orEmpty().ifBlank { "系统未提供" })
         StatusItem("系统版本", Build.DISPLAY.orEmpty().ifBlank { Build.VERSION.RELEASE.orEmpty().ifBlank { "系统未提供" } })
-        StatusItem("KSU 版本", controller.rootKsuVersion)
+        StatusItem("Android 版本", Build.VERSION.RELEASE.orEmpty().ifBlank { "系统未提供" })
+        StatusItem("安卓安全补丁", Build.VERSION.SECURITY_PATCH.orEmpty().ifBlank { "系统未提供" })
+        StatusItem("管理器版本", controller.rootKsuVersion)
     }
 }
 
 @Composable
 private fun SystemWebsitesPage(onOpenOfficial: (String) -> Unit) {
-    Group(title = "OPPO") {
-        Item(onClick = { onOpenOfficial("https://www.coloros.com/") }, summary = { Text(text = "ColorOS 官方网站", kind = CouiTextKind.ItemSummary) }) {
-            Text(text = "ColorOS", kind = CouiTextKind.ItemTitle)
-        }
-    }
-    Group(title = "华为") {
-        Item(onClick = { onOpenOfficial("https://www.harmonyos.com/") }, summary = { Text(text = "HarmonyOS 官方网站", kind = CouiTextKind.ItemSummary) }) {
-            Text(text = "HarmonyOS", kind = CouiTextKind.ItemTitle)
-        }
-    }
-    Group(title = "vivo") {
-        Item(onClick = { onOpenOfficial("https://www.vivo.com.cn/originos/") }, summary = { Text(text = "OriginOS 官方网站", kind = CouiTextKind.ItemSummary) }) {
-            Text(text = "OriginOS", kind = CouiTextKind.ItemTitle)
-        }
-    }
-    Group(title = "小米") {
-        Item(onClick = { onOpenOfficial("https://os1.hyperos.mi.com/") }, summary = { Text(text = "Xiaomi HyperOS 官方网站", kind = CouiTextKind.ItemSummary) }) {
-            Text(text = "Xiaomi HyperOS", kind = CouiTextKind.ItemTitle)
-        }
-    }
-    Group(title = "荣耀") {
-        Item(onClick = { onOpenOfficial("https://www.honor.com/cn/magic-os/") }, summary = { Text(text = "荣耀 MagicOS 官方网站", kind = CouiTextKind.ItemSummary) }) {
-            Text(text = "荣耀 MagicOS", kind = CouiTextKind.ItemTitle)
-        }
-    }
-    Group(title = "Apple") {
-        Item(onClick = { onOpenOfficial("https://www.apple.com.cn/ios/") }, summary = { Text(text = "Apple iOS 官方网站", kind = CouiTextKind.ItemSummary) }) {
-            Text(text = "iOS", kind = CouiTextKind.ItemTitle)
+    val websites = listOf(
+        Triple("OPPO", "ColorOS 官方网站", "https://www.coloros.com/"),
+        Triple("HUAWEI", "HarmonyOS 官方网站", "https://www.harmonyos.com/"),
+        Triple("vivo", "OriginOS 官方网站", "https://www.vivo.com.cn/originos/"),
+        Triple("Xiaomi", "Xiaomi HyperOS 官方网站", "https://os1.hyperos.mi.com/"),
+        Triple("HONOR", "MagicOS 官方网站", "https://www.honor.com/cn/magic-os/"),
+        Triple("Apple", "iOS 官方网站", "https://www.apple.com.cn/ios/"),
+    )
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = CouiPageDefaults.horizontalMargin).padding(top = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        websites.forEach { (brand, summary, url) ->
+            Column(Modifier.fillMaxWidth().couiGlassPanel(shape = CouiPageDefaults.shape)) {
+                Item(
+                    onClick = { onOpenOfficial(url) },
+                    summary = { Text(text = summary, kind = CouiTextKind.ItemSummary) },
+                    trailing = { GlassChevron() },
+                ) {
+                    Text(text = brand, kind = CouiTextKind.ItemTitle)
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun SettingsPage(
-    controller: LiveUpdateController,
     onOpenNotificationSettings: () -> Unit,
-    onOpenPromotionSettings: () -> Unit,
     onOpenSourceInfo: () -> Unit,
+    onOpenAppVersion: () -> Unit,
     onCheckUpdate: () -> Unit,
     themeMode: String,
     onThemeModeChange: (String) -> Unit,
@@ -2036,7 +2226,7 @@ private fun SettingsPage(
         null
     }
 
-    Group(title = "版本更新") {
+    Group {
         Item(
             onClick = {
                 tick()
@@ -2107,30 +2297,18 @@ private fun SettingsPage(
         )
     }
 
-    Group(title = "开源与组件") {
+    Group {
         Item(
             onClick = onOpenSourceInfo,
             icon = { PageItemIcon(CouiIcons.Filled.BookOpen, PageIconOrange) },
             iconSize = 26.dp,
-            summary = { Text(text = "项目源码、开源许可、COUI 依赖与官方组件示例", kind = CouiTextKind.ItemSummary) },
+            trailing = { GlassChevron() },
         ) {
-            Text(text = "开源与组件", kind = CouiTextKind.ItemTitle)
+            Text(text = "引用", kind = CouiTextKind.ItemTitle)
         }
     }
 
-    Group(title = "权限管理", footer = "权限由 Android 系统管理，点击后进入对应系统设置页面。") {
-        SettingsStatusItem(
-            "通知运行状态",
-            if (controller.isRunning) "运行中" else "未运行",
-            CouiIcons.Filled.Bell,
-            PageIconBlue,
-        )
-        SettingsStatusItem(
-            "实况通知授权",
-            if (Build.VERSION.SDK_INT < 36) "当前系统版本不支持" else if (controller.canPromote) "已允许" else "未允许",
-            CouiIcons.Filled.ShieldCheck,
-            PageIconBlue,
-        )
+    Group(title = "安卓授权管理") {
         Item(
             onClick = { tick(); onOpenNotificationSettings() },
             icon = { PageItemIcon(CouiIcons.Filled.Bell, PageIconBlue) },
@@ -2140,16 +2318,25 @@ private fun SettingsPage(
             Text(text = "通知权限设置", kind = CouiTextKind.ItemTitle)
         }
         Item(
-            onClick = { tick(); onOpenPromotionSettings() },
+            onClick = {
+                tick()
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:${context.packageName}"),
+                )
+                runCatching { context.startActivity(intent) }.onFailure {
+                    runCatching { context.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
+                }
+            },
             icon = { PageItemIcon(CouiIcons.Filled.ShieldCheck, PageIconBlue) },
             iconSize = 26.dp,
-            summary = { Text(text = "在系统支持时管理实况通知授权", kind = CouiTextKind.ItemSummary) },
+            summary = { Text(text = "允许安装来自当前应用来源的应用", kind = CouiTextKind.ItemSummary) },
         ) {
-            Text(text = "实况通知授权", kind = CouiTextKind.ItemTitle)
+            Text(text = "安装未知来源权限", kind = CouiTextKind.ItemTitle)
         }
     }
 
-    Group(title = "外观", footer = "跟随系统会自动匹配设备当前的浅色或深色外观。") {
+    Group {
         Item(
             onClick = { tick(); themeDialogVisible = true },
             icon = { PageItemIcon(CouiIcons.Filled.DarkLight, PageIconPurple) },
@@ -2182,24 +2369,72 @@ private fun SettingsPage(
         themeTint = Color.Transparent,
     )
 
-    Group(title = "常规") {
+    Group {
         Item(
-            onClick = { tick(); controller.refreshStatus() },
-            icon = { PageItemIcon(CouiIcons.Filled.AppUpdate, PageIconGreen) },
-            iconSize = 26.dp,
-            summary = { Text(text = "重新读取当前通知与系统授权状态", kind = CouiTextKind.ItemSummary) },
-        ) {
-            Text(text = "刷新应用状态", kind = CouiTextKind.ItemTitle)
-        }
-        Item(
+            onClick = { tick(); onOpenAppVersion() },
             icon = { PageItemIcon(CouiIcons.Filled.Info, PageIconBlue) },
             iconSize = 26.dp,
-            summary = { Text(text = "PocketBench $appVersion", kind = CouiTextKind.ItemSummary) },
+            trailing = { GlassChevron() },
         ) {
             Text(text = "应用版本", kind = CouiTextKind.ItemTitle)
         }
     }
+}
 
+@OptIn(ExperimentalMirage::class)
+@Composable
+private fun AppVersionPage(onOpenRepository: () -> Unit) {
+    val context = LocalContext.current
+    val tick = rememberTickHaptic()
+    val appVersion = remember(context) { AppUpdateRepository.currentVersionName(context) }
+    val iconPx = with(LocalDensity.current) { 104.dp.toPx() }
+
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(top = 44.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier.size(144.dp).couiGlassPanel(shape = CouiShape(72.dp, 3f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(104.dp)
+                    .clip(CircleShape)
+                    .mirage {
+                        overlay(MirageShaders.Foil) {
+                            lensCenter(Offset(iconPx / 2f, iconPx / 2f))
+                            lensSize(Size(iconPx, iconPx))
+                            cornerRadius(iconPx / 2f)
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_pocketbench),
+                    contentDescription = "PocketBench 图标",
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+    }
+    Spacer(Modifier.height(20.dp))
+    Text(
+        text = "版本 $appVersion",
+        kind = CouiTextKind.ItemTitle,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Spacer(Modifier.height(28.dp))
+    GlassCard {
+        Item(
+            onClick = { tick(); onOpenRepository() },
+            summary = { Text(text = "github.com/liangfangfa0-afk/PocketBench", kind = CouiTextKind.ItemSummary) },
+            trailing = { GlassChevron() },
+        ) {
+            Text(text = "PocketBench 仓库", kind = CouiTextKind.ItemTitle)
+        }
+    }
 }
 
 private fun updateDialogMessage(info: AppUpdateInfo): String = buildString {
@@ -2219,6 +2454,109 @@ private fun formatApkSize(bytes: Long): String {
 }
 
 
+private val ReferencedUiComponents = listOf(
+    "COUI · Scaffold",
+    "COUI · TopAppBar",
+    "COUI · TopAppBarButtonGroup",
+    "COUI · TopAppBarButton",
+    "COUI · TopAppBarSearch",
+    "COUI · TopAppBarSearchButton",
+    "COUI · NavigationBar",
+    "COUI · CouiNavigationItem",
+    "COUI · CouiNavigationBarAction",
+    "COUI · CouiNavigationBarDefaults",
+    "COUI · Item",
+    "COUI · Footer",
+    "COUI · Text",
+    "COUI · CouiTextKind",
+    "COUI · Icon",
+    "COUI · CouiIcons",
+    "COUI · Button",
+    "COUI · CouiButtonStyle",
+    "COUI · Switch",
+    "COUI · Checkbox",
+    "COUI · Dialog",
+    "COUI · CouiDialogAction",
+    "COUI · CouiDialogDefaults",
+    "COUI · CouiDialogMaterial",
+    "COUI · CouiDialogActionStyle",
+    "COUI · InputDialog",
+    "COUI · LoadingDialog",
+    "COUI · SingleChoiceDialog",
+    "COUI · CouiSingleChoiceItem",
+    "COUI · couiGlassPanel",
+    "COUI · CouiFloatingRenderer",
+    "COUI · CouiBackdrop",
+    "COUI · couiBackdrop",
+    "COUI · ProvideCouiBackdrop",
+    "COUI · rememberCouiBackdrop",
+    "COUI · ProvideCouiMenuBackdrop",
+    "COUI · rememberCouiWindowBackdrop",
+    "COUI · CouiShape",
+    "COUI · CouiTheme",
+    "COUI · CouiPageDefaults",
+    "COUI · rememberCouiTopAppBarSearchState",
+    "Cloudy · Mirage",
+    "Cloudy · MirageShaders.Foil",
+    "Miuix · Card",
+    "Miuix · CardDefaults",
+    "Miuix · Text",
+    "Miuix · Icon",
+    "Miuix · Theme",
+    "Miuix · PressFeedbackType",
+    "Compose · HorizontalPager",
+    "Compose · rememberPagerState",
+    "Compose · Image",
+    "Compose · BasicText",
+    "Compose · AnimatedContent",
+    "Compose · fadeIn",
+    "Compose · fadeOut",
+    "Compose · slideInHorizontally",
+    "Compose · slideOutHorizontally",
+    "Compose · tween",
+    "Compose · verticalScroll",
+    "Compose · rememberScrollState",
+    "Compose · rememberTextFieldState",
+    "Compose · setTextAndPlaceCursorAtEnd",
+    "Compose · Box",
+    "Compose · Column",
+    "Compose · Row",
+    "Compose · Spacer",
+    "Compose · clip",
+    "Compose · background",
+    "Compose · CircleShape",
+)
+
+@Composable
+private fun ReferencedComponentsSection() {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = CouiPageDefaults.categoryTopSpacing),
+    ) {
+        GlassCard {
+            Item(
+                onClick = { expanded = !expanded },
+                summary = {
+                    Text(
+                        text = if (expanded) "点击收起" else "点击展开",
+                        kind = CouiTextKind.ItemSummary,
+                    )
+                },
+                trailing = { GlassChevron() },
+            ) {
+                Text(text = "引用我的组件", kind = CouiTextKind.ItemTitle)
+            }
+            if (expanded) {
+                ReferencedUiComponents.forEach { component ->
+                    Item {
+                        Text(text = component, kind = CouiTextKind.ItemSummary)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun OpenSourcePage(
     onOpenPocketBench: () -> Unit,
@@ -2227,20 +2565,21 @@ private fun OpenSourcePage(
     onOpenExamples: () -> Unit,
     onOpenSplashReference: () -> Unit,
 ) {
-    Group(title = "项目开源") {
+    Group(title = "引用") {
         Item(onClick = onOpenPocketBench) {
             Text(text = "PocketBench 源码仓库", kind = CouiTextKind.ItemTitle)
         }
-    }
-    Group(
-        title = "开屏动效参考 · 非官方修改版",
-        footer = "开屏动效素材与时序参数参考自 ColorOS-SplashScreen-Evolution（GPL-3.0）；原作者：Nevkythera。PocketBench 为独立修改版，非官方 ColorOS 组件。",
-    ) {
-        Item(onClick = onOpenSplashReference) {
-            Text(text = "ColorOS-SplashScreen-Evolution 原项目", kind = CouiTextKind.ItemTitle)
+        Item(
+            onClick = onOpenSplashReference,
+            summary = {
+                Text(
+                    text = "ColorOS-SplashScreen-Evolution · GPL-3.0 · Nevkythera",
+                    kind = CouiTextKind.ItemSummary,
+                )
+            },
+        ) {
+            Text(text = "开屏动效", kind = CouiTextKind.ItemTitle)
         }
-    }
-    Group(title = "引用组件 · COUI-Kit") {
         Item(onClick = onOpenCoui) {
             Text(text = "COUI-Kit 官方开源仓库", kind = CouiTextKind.ItemTitle)
         }
@@ -2251,14 +2590,15 @@ private fun OpenSourcePage(
             Text(text = "官方依赖与示例", kind = CouiTextKind.ItemTitle)
         }
     }
+    ReferencedComponentsSection()
 }
 
 @Composable
 private fun OpenSourceExamplesPage() {
-    Group(title = "官方依赖引用", footer = "以下版本与 PocketBench 当前 Gradle 配置保持一致。COUI-Kit 17.0.1-alpha1 通过 JitPack 分发，仓库坐标为 com.github.itoseo.coui-kit。") {
+    Group(title = "官方依赖引用", footer = "以下版本与 PocketBench 当前 Gradle 配置保持一致。COUI-Kit 17.0.3-alpha2 通过 JitPack 分发，仓库坐标为 com.github.itoseo.coui-kit；Cloudy 1.0.0-alpha01 用于 LiquidGlass 与 Mirage 原生材质。") {
         Item {
             Text(
-                text = "dependencies {\n    implementation(\"com.github.itoseo.coui-kit:coui:17.0.1-alpha1\")\n    implementation(\"com.github.itoseo.coui-kit:coui-icons:17.0.1-alpha1\")\n}",
+                text = "dependencies {\n    implementation(\"com.github.itoseo.coui-kit:coui:17.0.3-alpha2\")\n    implementation(\"com.github.itoseo.coui-kit:coui-icons:17.0.3-alpha2\")\n    implementation(\"com.github.skydoves:cloudy:1.0.0-alpha01\")\n}",
                 kind = CouiTextKind.ItemSummary,
             )
         }
@@ -2296,10 +2636,7 @@ private fun RemoteAdaptationPage(
     val config = catalog.payload?.parsed
     val updatedAt = config?.optString("updated_at").orEmpty()
     val configVersion = config?.optString("config_version").orEmpty()
-    Group(
-        title = title,
-        footer = "数据由应用在后台读取并缓存；接口地址仅作为内部数据源使用，不在页面中展示或提供复制。刷新只读取 JSON，不执行远程代码或系统命令。"
-    ) {
+    Group(title = title) {
         Item(
             onClick = catalog.refresh,
             trailing = { Text(text = if (catalog.loading) "更新中…" else "刷新", kind = CouiTextKind.ItemTitle) },
@@ -2307,10 +2644,10 @@ private fun RemoteAdaptationPage(
                 Text(
                     text = when {
                         catalog.loading -> "正在同步云端适配目录"
-                        catalog.error.isNotEmpty() && config != null -> "${catalog.error} · 当前显示 ${catalog.payload.source} 版本 $configVersion"
+                        catalog.error.isNotEmpty() && config != null -> "${catalog.error} · 当前版本 $configVersion"
                         catalog.error.isNotEmpty() -> "获取失败：${catalog.error}"
                         config == null -> "尚无可用数据"
-                        else -> "配置版本 $configVersion · 更新于 $updatedAt"
+                        else -> "配置版本 $configVersion · 更新于 ${formatUpdatedTime(updatedAt)}"
                     },
                     kind = CouiTextKind.ItemSummary
                 )
@@ -2334,8 +2671,12 @@ private fun RemoteAdaptationPage(
 
     if (section == "coloros") {
         val versions = config.optJSONArray("coloros") ?: JSONArray()
-        for (versionIndex in 0 until versions.length()) {
-            val version = versions.optJSONObject(versionIndex) ?: continue
+        val sortedVersions = (0 until versions.length())
+            .mapNotNull { versions.optJSONObject(it) }
+            .sortedByDescending { version ->
+                Regex("\\d+").find(version.optString("version"))?.value?.toIntOrNull() ?: 0
+            }
+        for (version in sortedVersions) {
             val versionName = version.optString("version")
             val region = version.optString("region")
             Group(title = versionName, footer = region) {
@@ -2665,7 +3006,7 @@ private fun adaptationMatches(
             }
             listOf(
                 AdaptationMatch(
-                    sectionTitle = if (section == "xiaomi") "Xiaomi HyperOS" else "荣耀 MagicOS",
+                    sectionTitle = if (section == "xiaomi") "Xiaomi HyperOS" else "MagicOS",
                     version = vendorData.optString("version"),
                     region = vendorData.optString("region"),
                     period = period ?: "公开名单未列出该机型",
@@ -2760,7 +3101,7 @@ private fun MyAdaptationPage(
             Item { Text(text = "未找到该厂商的公开适配名单。", kind = CouiTextKind.ItemSummary) }
         }
     } else {
-        Group(title = "适配结果", footer = "名单按厂商公开信息整理；实际推送以设备收到的 OTA 为准。") {
+        Group(title = "适配结果") {
             matches.forEach { match ->
                 Item(
                     onClick = { tick(); onOpenSystem(match.route) },
@@ -2834,47 +3175,53 @@ private fun RootResourcesHomePage(
 ) {
     RootCatalogData { data ->
         val categories = data.optJSONArray("categories") ?: JSONArray()
-        val entries = (0 until categories.length()).mapNotNull { index ->
-            categories.optJSONObject(index)?.let { category ->
-                category.optString("id").takeIf(String::isNotBlank)?.let { id ->
-                    val fallback = rootUiText(data, "entry_fallback_template", "资源入口 {id}")
-                        .replace("{id}", id)
-                    id to category.optString("name").ifBlank { fallback }
+        val orderedIds = listOf("1", "2", "3", "5", "40") + (6..15).map { it.toString() }
+        val entries = (0 until categories.length())
+            .mapNotNull { index ->
+                categories.optJSONObject(index)?.let { category ->
+                    val id = category.optString("id").trim()
+                    if (id !in orderedIds) return@let null
+                    val title = when (id) {
+                        "1" -> "ROOT 管理器"
+                        "2" -> "KSU 模块"
+                        "3" -> "LSPosed 模块"
+                        "5" -> "临时 ROOT 提权工具"
+                        "40" -> "使用须知"
+                        else -> "待添加资源 ${id.toInt() - 5}"
+                    }
+                    id to title
                 }
             }
-        }
+            .sortedBy { (id, _) -> orderedIds.indexOf(id) }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            entries.chunked(2).forEach { rowEntries ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    rowEntries.forEach { (id, title) ->
-                        Group(modifier = Modifier.weight(1f).height(108.dp).clip(CouiShape(20.dp))) {
-                            Item(
-                                modifier = Modifier.weight(1f),
-                                onClick = { onOpenCategory(id) },
-                                contentPadding = PaddingValues(8.dp),
-                            ) {
-                                Text(
-                                    text = title,
-                                    kind = CouiTextKind.ItemTitle,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            }
-                        }
-                    }
-                    if (rowEntries.size == 1) {
-                        Spacer(modifier = Modifier.weight(1f).height(108.dp))
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = CouiPageDefaults.horizontalMargin),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            entries.forEach { (id, title) ->
+                val (icon, tint) = when (id) {
+                    "1" -> CouiIcons.Filled.ShieldCheck to PageIconBlue
+                    "2" -> CouiIcons.Filled.GridSliders to PageIconGreen
+                    "3" -> CouiIcons.Filled.WandSpark to PageIconPurple
+                    "5" -> CouiIcons.Filled.ShieldFlash to PageIconOrange
+                    "40" -> CouiIcons.Filled.BookOpen to PageIconBlue
+                    else -> CouiIcons.Filled.AddCircle to PageIconGreen
+                }
+                Column(Modifier.fillMaxWidth().couiGlassPanel(shape = CouiPageDefaults.shape)) {
+                    Item(
+                        onClick = { onOpenCategory(id) },
+                        icon = { PageItemIcon(icon, tint) },
+                        iconSize = 26.dp,
+                        trailing = { GlassChevron() },
+                    ) {
+                        Text(text = title, kind = CouiTextKind.ItemTitle)
                     }
                 }
             }
             Text(
                 text = rootUiText(data, "home_footer", "仅提供资源信息与来源索引；所有条目以作者发布页为准。"),
                 kind = CouiTextKind.GroupFooter,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
     }
@@ -2885,7 +3232,7 @@ private fun RootCatalogData(content: @Composable (JSONObject) -> Unit) {
     val state = rememberCloudCatalog(RootCatalogSpec)
     val data = state.payload?.parsed ?: JSONObject()
     CatalogStatusGroup(
-        title = rootUiText(data, "catalog_title", "云端索引"),
+        title = "",
         action = rootUiText(data, "catalog_action", "刷新资源索引"),
         state = state,
     )
