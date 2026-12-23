@@ -1032,7 +1032,7 @@ private fun Group(
 @Composable
 private fun GlassChevron() {
     CouiIcon(
-        imageVector = CouiIcons.Outlined.Send,
+        imageVector = CouiIcons.Outlined.Next,
         contentDescription = null,
         modifier = Modifier.size(24.dp),
         tint = Color.Unspecified,
