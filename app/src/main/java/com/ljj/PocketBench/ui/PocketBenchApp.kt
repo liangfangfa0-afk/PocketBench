@@ -38,9 +38,6 @@ import com.itos.coui.dialog.CouiDialogMaterial
 import com.itos.coui.effect.couiGlassPanel
 import com.itos.coui.icon.Icon as CouiIcon
 import com.itos.coui.layout.Footer
-import com.skydoves.cloudy.ExperimentalMirage
-import com.skydoves.cloudy.MirageShaders
-import com.skydoves.cloudy.mirage
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -50,8 +47,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.painterResource
 import kotlin.math.abs
 
@@ -84,7 +79,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import kotlinx.coroutines.Dispatchers
 import java.net.URL
@@ -351,7 +345,7 @@ fun PocketBenchApp(
                         "adaptation_xiaomi" -> "Xiaomi HyperOS 4"
                         "adaptation_honor" -> "MagicOS 11"
                         "adaptation_apple" -> "iOS 27"
-                        "appVersion" -> "应用版本"
+                        "appVersion" -> "关于应用"
                         "settings" -> "设置"
                         else -> "PocketBench"
                     }
@@ -643,7 +637,11 @@ fun PocketBenchApp(
                     "adaptation_xiaomi" -> RemoteAdaptationPage(section = "xiaomi", title = "Xiaomi HyperOS 4", onOpenOfficial = { uriHandler.openUri("https://os.mi.com/") })
                     "adaptation_honor" -> RemoteAdaptationPage(section = "honor", title = "MagicOS 11", onOpenOfficial = { uriHandler.openUri("https://www.honor.com/cn/magic-os/") })
                     "adaptation_apple" -> RemoteAdaptationPage(section = "apple", title = "iOS 27", onOpenOfficial = { uriHandler.openUri("https://support.apple.com/zh-cn/guide/iphone/iphe3fa5df43/27/ios/27") })
-                    "appVersion" -> AppVersionPage(onOpenRepository = { uriHandler.openUri("https://github.com/liangfangfa0-afk/PocketBench") })
+                    "appVersion" -> AboutAppPage(
+                        onOpenAuthor = { uriHandler.openUri("https://www.coolapk.com/u/36837813") },
+                        onOpenRepository = { uriHandler.openUri("https://github.com/liangfangfa0-afk/PocketBench") },
+                        onOpenTelegram = { uriHandler.openUri("https://t.me/LJJPocketBench") },
+                    )
                     "settings" -> SettingsPage(
                         onOpenNotificationSettings = onOpenNotificationSettings,
                         onOpenSourceInfo = { navigate("opensource") },
@@ -2376,18 +2374,20 @@ private fun SettingsPage(
             iconSize = 26.dp,
             trailing = { GlassChevron() },
         ) {
-            Text(text = "应用版本", kind = CouiTextKind.ItemTitle)
+            Text(text = "关于应用", kind = CouiTextKind.ItemTitle)
         }
     }
 }
 
-@OptIn(ExperimentalMirage::class)
 @Composable
-private fun AppVersionPage(onOpenRepository: () -> Unit) {
+private fun AboutAppPage(
+    onOpenAuthor: () -> Unit,
+    onOpenRepository: () -> Unit,
+    onOpenTelegram: () -> Unit,
+) {
     val context = LocalContext.current
     val tick = rememberTickHaptic()
     val appVersion = remember(context) { AppUpdateRepository.currentVersionName(context) }
-    val iconPx = with(LocalDensity.current) { 104.dp.toPx() }
 
     Box(
         modifier = Modifier.fillMaxWidth().padding(top = 44.dp),
@@ -2398,16 +2398,7 @@ private fun AppVersionPage(onOpenRepository: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Box(
-                modifier = Modifier
-                    .size(104.dp)
-                    .clip(CircleShape)
-                    .mirage {
-                        overlay(MirageShaders.Foil) {
-                            lensCenter(Offset(iconPx / 2f, iconPx / 2f))
-                            lensSize(Size(iconPx, iconPx))
-                            cornerRadius(iconPx / 2f)
-                        }
-                    },
+                modifier = Modifier.size(104.dp).clip(CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
@@ -2428,11 +2419,22 @@ private fun AppVersionPage(onOpenRepository: () -> Unit) {
     Spacer(Modifier.height(28.dp))
     GlassCard {
         Item(
-            onClick = { tick(); onOpenRepository() },
-            summary = { Text(text = "github.com/liangfangfa0-afk/PocketBench", kind = CouiTextKind.ItemSummary) },
+            onClick = { tick(); onOpenAuthor() },
             trailing = { GlassChevron() },
         ) {
-            Text(text = "PocketBench 仓库", kind = CouiTextKind.ItemTitle)
+            Text(text = "查看作者的酷安主页", kind = CouiTextKind.ItemTitle)
+        }
+        Item(
+            onClick = { tick(); onOpenRepository() },
+            trailing = { GlassChevron() },
+        ) {
+            Text(text = "查看我们的GitHub源码", kind = CouiTextKind.ItemTitle)
+        }
+        Item(
+            onClick = { tick(); onOpenTelegram() },
+            trailing = { GlassChevron() },
+        ) {
+            Text(text = "加入我们的Telegram频道", kind = CouiTextKind.ItemTitle)
         }
     }
 }

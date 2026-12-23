@@ -8,11 +8,11 @@ android {
         version = release(37) { minorApiLevel = 1 }
     }
     defaultConfig {
-        applicationId = "com.ljj.PocketBench"
+        applicationId = "com.ljj.PocketBench.beta"
         minSdk = 34
         targetSdk = 36
-        versionCode = 32
-        versionName = "1.0.0.32"
+        versionCode = 33
+        versionName = "1.0.0.33 BETA1"
     }
     buildFeatures { compose = true }
     compileOptions {
