@@ -1247,7 +1247,7 @@ private fun ContributorAvatar(url: String, id: String) {
 
 @Composable
 private fun ContributorsPage() {
-    val catalog = rememberCloudCatalog(ContributorsCatalogSpec)
+    val catalog = rememberCloudCatalog(ContributorsCatalogSpec, refreshOnEnter = true)
     val data = catalog.payload?.parsed
 
     if (data == null) {

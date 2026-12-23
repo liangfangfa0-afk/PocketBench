@@ -341,7 +341,10 @@ object CloudCatalogStore {
 }
 
 @Composable
-fun rememberCloudCatalog(spec: CloudCatalogSpec): CloudCatalogUi {
+fun rememberCloudCatalog(
+    spec: CloudCatalogSpec,
+    refreshOnEnter: Boolean = false,
+): CloudCatalogUi {
     val context = LocalContext.current
     var payload by remember(spec.key) { mutableStateOf(CloudCatalogStore.peek(spec.key)) }
     var loading by remember(spec.key) { mutableStateOf(payload == null) }
@@ -353,7 +356,7 @@ fun rememberCloudCatalog(spec: CloudCatalogSpec): CloudCatalogUi {
             payload = CloudCatalogStore.prepare(context, spec)
             loading = payload == null
         }
-        val force = refreshTick > 0
+        val force = refreshTick > 0 || refreshOnEnter
         if (!force && CloudCatalogStore.hasAutoSynced(spec.key)) {
             payload = CloudCatalogStore.peek(spec.key) ?: payload
             error = CloudCatalogStore.lastError(spec.key)
