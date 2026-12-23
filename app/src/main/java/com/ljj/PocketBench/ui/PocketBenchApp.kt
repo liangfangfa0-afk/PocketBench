@@ -2518,13 +2518,27 @@ private fun OpenSourcePage(
             Text(text = "COUI-Kit 官方仓库", kind = CouiTextKind.ItemTitle)
         }
     }
-    Group {
-        Item {
-            Text(text = "引用组件", kind = CouiTextKind.ItemTitle)
+    val colors = CouiPageDefaults.themeColors()
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = CouiPageDefaults.categoryTopSpacing),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp).heightIn(min = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "引用组件",
+                kind = CouiTextKind.GroupTitle,
+                color = colors.summary,
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Start,
+            )
         }
-        ReferencedCouiComponents.forEach { component ->
+    }
+    ReferencedCouiComponents.forEach { component ->
+        Group {
             Item {
-                Text(text = component, kind = CouiTextKind.ItemSummary)
+                Text(text = component, kind = CouiTextKind.ItemTitle)
             }
         }
     }
