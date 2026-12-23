@@ -8,7 +8,7 @@ android {
         version = release(37) { minorApiLevel = 1 }
     }
     defaultConfig {
-        applicationId = "com.ljj.PocketBench.beta"
+        applicationId = "com.ljj.PocketBench"
         minSdk = 34
         targetSdk = 36
         versionCode = 33
