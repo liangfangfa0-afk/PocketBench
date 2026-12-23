@@ -68,6 +68,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
@@ -184,6 +185,7 @@ fun PocketBenchApp(
     var selectedCatalogSeries by rememberSaveable { mutableStateOf("Find X 系列") }
     var selectedRootCategory by rememberSaveable { mutableStateOf("1") }
     var selectedRootResource by rememberSaveable { mutableStateOf("") }
+    val pageScrollStates = remember { mutableMapOf<String, ScrollState>() }
     var catalogBackStack by rememberSaveable { mutableStateOf(listOf<String>()) }
     var globalSearchQuery by rememberSaveable { mutableStateOf("") }
     var globalSearchExpanded by rememberSaveable { mutableStateOf(false) }
@@ -574,10 +576,19 @@ fun PocketBenchApp(
                 },
                 label = "PocketBenchPageTransition",
         ) { page ->
+            val scrollKey = when (page) {
+                "rootResourcesCategory" -> "rootResourcesCategory:$selectedRootCategory"
+                "rootResourcesDetail" -> "rootResourcesDetail:$selectedRootResource"
+                "deviceCatalogVendor" -> "deviceCatalogVendor:$selectedCatalogVendor"
+                "deviceCatalogSeries" -> "deviceCatalogSeries:$selectedCatalogVendor:$selectedCatalogSeries"
+                "deviceCatalogProduct" -> "deviceCatalogProduct:$selectedCatalogProduct"
+                else -> page
+            }
+            val pageScrollState = pageScrollStates.getOrPut(scrollKey) { ScrollState(0) }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(pageScrollState)
                     .padding(contentPadding)                    .consumeWindowInsets(contentPadding),
             ) {
                 when (page) {
