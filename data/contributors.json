@@ -1,9 +1,17 @@
 {
   "schema_version": 1,
-  "config_version": "2026.12.22.1",
-  "updated_at": "2026-12-22",
+  "config_version": "2026.12.23.1",
+  "updated_at": "2026-12-23",
   "title": "贡献人员",
   "contributors": [
+    {
+      "id": "ljj",
+      "name": "LJJ",
+      "role": "所有者开发与维护",
+      "summary": "项目开发、界面与云端更新",
+      "qq": "1529163324",
+      "avatar": "avatars/ljj.webp"
+    },
     {
       "id": "zaoshui",
       "name": "早睡",
@@ -11,14 +19,6 @@
       "summary": "功能建议、开发设计",
       "qq": "3581441596",
       "avatar": "avatars/zaoshui.webp"
-    },
-    {
-      "id": "ljj",
-      "name": "LJJ",
-      "role": "开发与维护",
-      "summary": "项目开发、界面与云端更新",
-      "qq": "1529163324",
-      "avatar": "avatars/ljj.webp"
     },
     {
       "id": "community",
