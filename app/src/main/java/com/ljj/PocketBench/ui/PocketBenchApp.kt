@@ -467,7 +467,6 @@ fun PocketBenchApp(
                             icon = CouiIcons.Outlined.Search,
                             contentDescription = "搜索",
                             onClick = {
-                                tick()
                                 globalSearchExpanded = true
                                 globalSearchFocusPending = true
                                 navigate("search")
@@ -481,7 +480,6 @@ fun PocketBenchApp(
                             icon = CouiIcons.Filled.ShieldCheck,
                             contentDescription = "ROOT",
                             onClick = {
-                                tick()
                                 navigate("root")
                             },
                             style = CouiNavigationBarDefaults.transparentActionStyle(
@@ -494,7 +492,6 @@ fun PocketBenchApp(
                             if (it == 1) {
                                 requestRootResources()
                             } else {
-                                tick()
                                 val previousTab = selectedTab
                                 navigationForward = it > previousTab
                                 selectedTab = it
