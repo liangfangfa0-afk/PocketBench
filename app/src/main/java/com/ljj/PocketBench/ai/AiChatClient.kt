@@ -21,12 +21,31 @@ object AiChatClient {
         "你是 PocketBench 内置的脚本安全检测助手。请检查用户提供的脚本或代码对 Android 设备" +
             "（尤其是已 ROOT 或已解锁 Bootloader 的设备）的潜在风险。\n" +
             "请用中文按要求输出：\n" +
-            "1. 风险等级：安全 / 低风险 / 中风险 / 高风险\n" +
+            "1. 风险等级：安全 / 低风险 / 中风险 / 高风险 / 极高风险\n" +
             "2. 脚本用途概述\n" +
             "3. 关键风险点（引用相关命令或代码片段，说明可能造成的后果）\n" +
             "4. 安全建议\n" +
+            "评级必须保守，按最高潜在后果定级：\n" +
+            "- 极高风险：任何删除、格式化、清空或覆盖 /data、/system、/vendor、/boot、/metadata、/persist 等系统或用户数据分区的意图；例如 rm -rf /、rm -rf /data、rm -rf /data*、dd 写块设备、mkfs、fastboot erase/flash、pm clear。即使命令语法不完整或可能执行失败，只要意图命中就必须判为极高风险。\n" +
+            "- 高风险：需要 root 且可能破坏系统、绕过安全机制、窃取凭据或造成不可逆损失，但未直接指向上述关键分区。\n" +
+            "- 中风险：需要 root 或会修改系统设置/文件，但影响可恢复。\n" +
+            "- 低风险：只读查询、无写入删除、无敏感数据外传。\n" +
+            "- 安全：纯文本或无操作意图。\n" +
             "只根据用户提供的文本分析，不要执行脚本，不要编造未出现的内容。" +
             "如果用户发送的是普通问题而不是脚本，就直接回答该问题。"
+
+    private val CRITICAL_SCRIPT_PATTERNS = listOf(
+        Regex("""(?i)\b(?:rm|rmdir)[^\n;|&]*(?:/data(?:\b|/|\*)|\s/\*?(?:\s|$)|/(?:system|vendor|boot|metadata|persist|product|odm|recovery|misc|efs)(?:\b|/|\*))"""),
+        Regex("""(?i)\bmkfs(?:\.[a-z0-9]+)?\s+[^\n;|&]*(?:/data\b|/system\b|/vendor\b|/boot\b|/dev/block)"""),
+        Regex("""(?i)\bdd\s+[^\n;|&]*\bof=/dev/(?:block/|sda|sdb|mmcblk|nvme)"""),
+        Regex("""(?i)\b(?:fastboot\s+(?:erase|flash|format|oem)|pm\s+clear)\b"""),
+    )
+
+    private fun localRiskHint(input: String): String {
+        if (CRITICAL_SCRIPT_PATTERNS.none { it.containsMatchIn(input) }) return ""
+        return "\n\n本地安全规则预检：输入命中极高风险破坏性操作规则（涉及删除、格式化或覆盖系统/用户数据分区）。" +
+            "最终“风险等级”必须填写“极高风险”，不得降级；即使命令语法有误或可能执行失败，也要说明其危险意图和可能后果。"
+    }
 
     private const val CHAT_SYSTEM_PROMPT =
         "你是 PocketBench 内置的中文 AI 助手。回答要准确、简洁、可执行；不确定时明确说明。"
@@ -60,7 +79,10 @@ object AiChatClient {
                     JSONArray().apply {
                         put(JSONObject().apply {
                             put("role", "system")
-                            put("content", if (scriptCheck) SCRIPT_SYSTEM_PROMPT else CHAT_SYSTEM_PROMPT)
+                            put(
+                                "content",
+                                if (scriptCheck) SCRIPT_SYSTEM_PROMPT + localRiskHint(text) else CHAT_SYSTEM_PROMPT,
+                            )
                         })
                         put(JSONObject().apply {
                             put("role", "user")
