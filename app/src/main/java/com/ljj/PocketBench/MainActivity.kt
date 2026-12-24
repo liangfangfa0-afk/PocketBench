@@ -2,6 +2,7 @@ package com.ljj.PocketBench
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyHighestRefreshRate()
         // 仅冷启动或任务被划掉后重新打开时重置公告；回到已有任务不重复拉取
         if (savedInstanceState == null && isTaskRoot) AnnouncementSession.resetForNewTask()
         deviceMonitorController = DeviceMonitorController(applicationContext)
@@ -41,7 +43,43 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyHighestRefreshRate()
         if (::deviceMonitorController.isInitialized) deviceMonitorController.checkRootAuthorization()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applyHighestRefreshRate()
+    }
+
+    private fun applyHighestRefreshRate() {
+        runCatching<Unit> {
+            val currentDisplay = display ?: return
+            val currentMode = currentDisplay.mode
+            val modes = currentDisplay.supportedModes
+            if (modes.isEmpty()) return
+            val sameResolutionModes = modes.filter { mode ->
+                mode.physicalWidth == currentMode.physicalWidth &&
+                    mode.physicalHeight == currentMode.physicalHeight
+            }
+            val targetMode = (sameResolutionModes.ifEmpty { modes.toList() })
+                .maxByOrNull { it.refreshRate } ?: return
+            val params = window.attributes
+            var changed = false
+            if (params.preferredDisplayModeId != targetMode.modeId) {
+                params.preferredDisplayModeId = targetMode.modeId
+                changed = true
+            }
+            if (params.preferredRefreshRate != targetMode.refreshRate) {
+                params.preferredRefreshRate = targetMode.refreshRate
+                changed = true
+            }
+            if (changed) window.attributes = params
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                window.setFrameRateBoostOnTouchEnabled(true)
+                window.setFrameRatePowerSavingsBalanced(false)
+            }
+        }
     }
 }
 
