@@ -2394,8 +2394,9 @@ private fun AiAssistantPage() {
     }
 
     GlassGroup(title = "AI 回复") {
-        Box(
+        Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val displayText = when {
                 isLoading -> "正在处理…"
@@ -2404,6 +2405,19 @@ private fun AiAssistantPage() {
                 else -> "发送问题后会在这里显示回复；应用信息优先由本地信息库回答，脚本检测优先使用本地高危规则。"
             }
             Text(text = displayText, kind = CouiTextKind.ItemSummary)
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    tick()
+                    prompt = ""
+                    result = ""
+                    error = ""
+                },
+                enabled = !isLoading && (prompt.isNotBlank() || result.isNotBlank() || error.isNotBlank()),
+                style = CouiButtonStyle.Secondary,
+            ) {
+                Text(text = "删除聊天记录", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
+            }
         }
     }
 
