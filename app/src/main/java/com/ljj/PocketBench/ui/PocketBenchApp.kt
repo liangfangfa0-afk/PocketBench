@@ -107,6 +107,8 @@ import com.itos.coui.textfield.TextField as CouiTextField
 import com.ljj.PocketBench.ai.AiApiKeyStore
 import com.ljj.PocketBench.ai.AiChatClient
 import com.ljj.PocketBench.ai.AiProvider
+import com.ljj.PocketBench.ai.AppKnowledgeBase
+import com.ljj.PocketBench.ai.LocalScriptRiskAnalyzer
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.ui.unit.dp
@@ -2205,11 +2207,32 @@ private fun AiAssistantPage() {
         error = ""
         result = ""
         scope.launch {
+            val localResult = try {
+                withContext(Dispatchers.IO) {
+                    if (scriptCheck) {
+                        LocalScriptRiskAnalyzer.analyze(text)
+                    } else {
+                        AppKnowledgeBase.findAnswer(context, text)?.format()
+                    }
+                }
+            } catch (_: Exception) {
+                null
+            }
+            if (localResult != null) {
+                result = localResult
+                isLoading = false
+                return@launch
+            }
             val outcome = try {
                 withContext(Dispatchers.IO) {
                     val key = runCatching { AiApiKeyStore.loadKey(context, provider) }.getOrNull()
                     if (key.isNullOrBlank()) {
-                        Result.failure(IllegalStateException("请先配置 ${provider.displayName} API 密钥"))
+                        val message = if (scriptCheck) {
+                            "本地规则未覆盖该脚本，且未配置 ${provider.displayName} API 密钥；请先配置密钥后使用模型补充分析"
+                        } else {
+                            "本地信息库没有找到相关内容，且未配置 ${provider.displayName} API 密钥；请先配置密钥后再提问"
+                        }
+                        Result.failure(IllegalStateException(message))
                     } else {
                         runCatching { AiChatClient.complete(provider, key, text, scriptCheck) }
                             .getOrElse { Result.failure(IllegalStateException("请求失败，请检查网络或服务配置")) }
@@ -2343,7 +2366,7 @@ private fun AiAssistantPage() {
                 Button(
                     modifier = Modifier.weight(1f),
                     onClick = { submit(false) },
-                    enabled = !isLoading && prompt.isNotBlank() && keyConfigured,
+                    enabled = !isLoading && prompt.isNotBlank(),
                     style = CouiButtonStyle.Primary,
                 ) {
                     Text(
@@ -2355,7 +2378,7 @@ private fun AiAssistantPage() {
                 Button(
                     modifier = Modifier.weight(1f),
                     onClick = { submit(true) },
-                    enabled = !isLoading && prompt.isNotBlank() && keyConfigured,
+                    enabled = !isLoading && prompt.isNotBlank(),
                     style = CouiButtonStyle.Secondary,
                 ) {
                     Text(text = "检测脚本", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
@@ -2363,7 +2386,7 @@ private fun AiAssistantPage() {
             }
             if (!keyConfigured) {
                 Text(
-                    text = "请先在上方配置 ${selectedProvider.displayName} API 密钥。",
+                    text = "应用信息可直接提问，本地信息库会优先回答；开放问答与规则未覆盖的脚本分析需要先配置 ${selectedProvider.displayName} API 密钥。",
                     kind = CouiTextKind.ItemSummary,
                 )
             }
@@ -2375,10 +2398,10 @@ private fun AiAssistantPage() {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
         ) {
             val displayText = when {
-                isLoading -> "正在等待 ${selectedProvider.displayName} 回复…"
+                isLoading -> "正在处理…"
                 error.isNotBlank() -> error
                 result.isNotBlank() -> result
-                else -> "发送问题后会在这里显示回复；也可以粘贴脚本后点击“检测脚本”进行风险分析。"
+                else -> "发送问题后会在这里显示回复；应用信息优先由本地信息库回答，脚本检测优先使用本地高危规则。"
             }
             Text(text = displayText, kind = CouiTextKind.ItemSummary)
         }

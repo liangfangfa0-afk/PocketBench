@@ -34,21 +34,10 @@ object AiChatClient {
             "只根据用户提供的文本分析，不要执行脚本，不要编造未出现的内容。" +
             "如果用户发送的是普通问题而不是脚本，就直接回答该问题。"
 
-    private val CRITICAL_SCRIPT_PATTERNS = listOf(
-        Regex("""(?i)\b(?:rm|rmdir)[^\n;|&]*(?:/data(?:\b|/|\*)|\s/\*?(?:\s|$)|/(?:system|vendor|boot|metadata|persist|product|odm|recovery|misc|efs)(?:\b|/|\*))"""),
-        Regex("""(?i)\bmkfs(?:\.[a-z0-9]+)?\s+[^\n;|&]*(?:/data\b|/system\b|/vendor\b|/boot\b|/dev/block)"""),
-        Regex("""(?i)\bdd\s+[^\n;|&]*\bof=/dev/(?:block/|sda|sdb|mmcblk|nvme)"""),
-        Regex("""(?i)\b(?:fastboot\s+(?:erase|flash|format|oem)|pm\s+clear)\b"""),
-    )
-
-    private fun localRiskHint(input: String): String {
-        if (CRITICAL_SCRIPT_PATTERNS.none { it.containsMatchIn(input) }) return ""
-        return "\n\n本地安全规则预检：输入命中极高风险破坏性操作规则（涉及删除、格式化或覆盖系统/用户数据分区）。" +
-            "最终“风险等级”必须填写“极高风险”，不得降级；即使命令语法有误或可能执行失败，也要说明其危险意图和可能后果。"
-    }
-
     private const val CHAT_SYSTEM_PROMPT =
-        "你是 PocketBench 内置的中文 AI 助手。回答要准确、简洁、可执行；不确定时明确说明。"
+        "你是 PocketBench 内置的中文 AI 助手。回答要准确、简洁、可执行；不确定时明确说明。" +
+            "涉及 PocketBench 本应用的功能、版本、页面、设置或密钥时，如果没有附带本地信息库条目，" +
+            "不要猜测或编造，直接说明当前本地信息库没有相关记录，并建议查看应用内对应页面或官方仓库。"
 
     fun complete(
         provider: AiProvider,
@@ -81,7 +70,7 @@ object AiChatClient {
                             put("role", "system")
                             put(
                                 "content",
-                                if (scriptCheck) SCRIPT_SYSTEM_PROMPT + localRiskHint(text) else CHAT_SYSTEM_PROMPT,
+                                if (scriptCheck) SCRIPT_SYSTEM_PROMPT + LocalScriptRiskAnalyzer.hint(text) else CHAT_SYSTEM_PROMPT,
                             )
                         })
                         put(JSONObject().apply {

@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 class DeviceMonitorController(context: Context) {
@@ -37,7 +36,6 @@ class DeviceMonitorController(context: Context) {
     var rootKsuVersion by mutableStateOf("暂不可用"); private set
     var isCheckingRoot by mutableStateOf(false); private set
     var rootStatus by mutableStateOf("尚未请求 ROOT 授权"); private set
-    var rootSystemProperties by mutableStateOf<Map<String, String>>(emptyMap()); private set
     var deviceInfoSections by mutableStateOf<List<Pair<String, List<Pair<String, String>>>>>(emptyList()); private set
 
     init { refreshDeviceInfo(); checkRootAuthorization() }
@@ -127,38 +125,15 @@ class DeviceMonitorController(context: Context) {
         rootStatus = if (isAutomatic) "正在自动检测 ROOT 授权…" else "正在等待 ROOT 管理器授权…"
         thread(name = "PocketBench-RootCheck", isDaemon = true) {
             val result = RootAccessChecker.check(includeKsuVersion = true)
-            val props = if (result.granted) readRootProperties() else emptyMap()
             mainHandler.post {
                 rootGranted = result.granted
                 rootKsuVersion = if (result.granted) result.version else "暂不可用"
-                rootSystemProperties = props
                 rootStatus = result.status
                 isCheckingRoot = false
                 if (result.granted) rootPreferences.edit().putBoolean(KEY_ROOT_WAS_GRANTED, true).apply()
                 else if (isAutomatic) rootPreferences.edit().putBoolean(KEY_ROOT_WAS_GRANTED, false).apply()
             }
         }
-    }
-
-    private fun readRootProperties(): Map<String, String> {
-        var process: Process? = null
-        return try {
-            val p = ProcessBuilder("su", "-c", "getprop").redirectErrorStream(true).start()
-            process = p
-            if (!p.waitFor(8, TimeUnit.SECONDS)) { p.destroyForcibly(); return emptyMap() }
-            p.inputStream.bufferedReader().useLines { lines ->
-                lines.mapNotNull { line ->
-                    val m = Regex("""^\[([^]]+)]\s*:\s*\[(.*)]$""").find(line) ?: return@mapNotNull null
-                    val key = m.groupValues[1]
-                    val value = m.groupValues[2]
-                    val allowed = key.startsWith("ro.build.") || key.startsWith("ro.product.") ||
-                        key.startsWith("ro.vendor.build.") || key.startsWith("ro.hardware") || key.startsWith("ro.boot.")
-                    val sensitive = listOf("serial", "imei", "meid", "mac", "wifi", "bluetooth").any { key.contains(it, true) }
-                    if (allowed && !sensitive && value.isNotBlank()) key to value else null
-                }.take(120).toList().toMap()
-            }
-        } catch (_: Exception) { emptyMap() }
-        finally { process?.destroy() }
     }
 
     private fun formatBytes(bytes: Long): String {
