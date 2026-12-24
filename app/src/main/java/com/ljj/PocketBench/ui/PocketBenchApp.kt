@@ -1173,27 +1173,6 @@ private fun HomePage(
         }
     }
 
-    GlassGroup(title = "开发者与贡献人员") {
-        Item(
-            onClick = { tick(); onOpenAuthor() },
-            icon = { PageItemIcon(CouiIcons.Filled.Info, PageIconBlue) },
-            iconSize = 26.dp,
-            summary = { Text(text = "LJJ 的酷安主页", kind = CouiTextKind.ItemSummary) },
-            trailing = { GlassChevron() },
-        ) {
-            Text(text = "作者主页", kind = CouiTextKind.ItemTitle)
-        }
-        Item(
-            onClick = { tick(); onOpenContributors() },
-            icon = { PageItemIcon(CouiIcons.Filled.AppUpdate, PageIconGreen) },
-            iconSize = 26.dp,
-            summary = { Text(text = "感谢参与开发、测试与反馈的贡献者", kind = CouiTextKind.ItemSummary) },
-            trailing = { GlassChevron() },
-        ) {
-            Text(text = "贡献人员", kind = CouiTextKind.ItemTitle)
-        }
-    }
-
     Text(
         text = "常用入口",
         kind = CouiTextKind.GroupFooter,
@@ -1212,6 +1191,27 @@ private fun HomePage(
                     Text(text = shortcut.label, kind = CouiTextKind.ItemTitle)
                 }
             }
+        }
+    }
+
+    GlassGroup(title = "开发者与贡献人员") {
+        Item(
+            onClick = { tick(); onOpenAuthor() },
+            icon = { PageItemIcon(CouiIcons.Filled.Info, PageIconBlue) },
+            iconSize = 26.dp,
+            summary = { Text(text = "LJJ 的酷安主页", kind = CouiTextKind.ItemSummary) },
+            trailing = { GlassChevron() },
+        ) {
+            Text(text = "作者主页", kind = CouiTextKind.ItemTitle)
+        }
+        Item(
+            onClick = { tick(); onOpenContributors() },
+            icon = { PageItemIcon(CouiIcons.Filled.AppUpdate, PageIconGreen) },
+            iconSize = 26.dp,
+            summary = { Text(text = "感谢参与开发、测试与反馈的贡献者", kind = CouiTextKind.ItemSummary) },
+            trailing = { GlassChevron() },
+        ) {
+            Text(text = "贡献人员", kind = CouiTextKind.ItemTitle)
         }
     }
 }
