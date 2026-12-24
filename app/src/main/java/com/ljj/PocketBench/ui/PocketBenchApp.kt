@@ -561,7 +561,13 @@ fun PocketBenchApp(
                     .fillMaxSize()
                     .couiBackdrop(pageBackdrop)
                     .background(pageColors.background),
-            )
+            ) {
+                AboutPageFlowBackground(
+                    active = currentPage == "appVersion",
+                    dark = CouiTheme.isDark,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             ProvideCouiBackdrop(pageBackdrop) {
         AnimatedContent(
             modifier = Modifier.fillMaxSize(),
