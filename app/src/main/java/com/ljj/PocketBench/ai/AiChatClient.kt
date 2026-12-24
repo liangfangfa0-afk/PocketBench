@@ -2,6 +2,8 @@ package com.ljj.PocketBench.ai
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
@@ -10,6 +12,10 @@ import java.net.UnknownHostException
 object AiChatClient {
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 60_000
+    private const val MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+    const val MAX_INPUT_CHARS = 120_000
+
+    private class ResponseTooLargeException : Exception()
 
     private const val SCRIPT_SYSTEM_PROMPT =
         "你是 PocketBench 内置的脚本安全检测助手。请检查用户提供的脚本或代码对 Android 设备" +
@@ -35,6 +41,9 @@ object AiChatClient {
         if (key.isBlank()) return Result.failure(IllegalStateException("请先配置 API 密钥"))
         val text = input.trim()
         if (text.isBlank()) return Result.failure(IllegalStateException("请输入内容"))
+        if (text.length > MAX_INPUT_CHARS) {
+            return Result.failure(IllegalStateException("输入内容过长（最多 $MAX_INPUT_CHARS 字符）"))
+        }
 
         var connection: HttpURLConnection? = null
         return try {
@@ -76,10 +85,7 @@ object AiChatClient {
             }
 
             val code = connection.responseCode
-            val raw = (if (code in 200..299) connection.inputStream else connection.errorStream)
-                ?.bufferedReader(Charsets.UTF_8)
-                ?.use { it.readText() }
-                .orEmpty()
+            val raw = readLimited(if (code in 200..299) connection.inputStream else connection.errorStream)
             if (code !in 200..299) {
                 val message = when (code) {
                     401, 403 -> "API 密钥无效或无权限"
@@ -104,6 +110,8 @@ object AiChatClient {
             } else {
                 Result.success(content)
             }
+        } catch (_: ResponseTooLargeException) {
+            Result.failure(IllegalStateException("服务返回内容过长，已中止"))
         } catch (_: SocketTimeoutException) {
             Result.failure(IllegalStateException("请求超时，请检查网络后重试"))
         } catch (_: UnknownHostException) {
@@ -112,6 +120,23 @@ object AiChatClient {
             Result.failure(IllegalStateException("请求失败，请检查网络或服务配置"))
         } finally {
             runCatching { connection?.disconnect() }
+        }
+    }
+
+    private fun readLimited(stream: InputStream?): String {
+        if (stream == null) return ""
+        stream.use { input ->
+            val output = ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            var total = 0
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                total += read
+                if (total > MAX_RESPONSE_BYTES) throw ResponseTooLargeException()
+                output.write(buffer, 0, read)
+            }
+            return output.toString(Charsets.UTF_8.name())
         }
     }
 }

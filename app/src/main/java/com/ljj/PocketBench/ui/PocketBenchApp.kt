@@ -102,11 +102,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.itos.coui.textfield.TextField as CouiTextField
 import com.ljj.PocketBench.ai.AiApiKeyStore
 import com.ljj.PocketBench.ai.AiChatClient
@@ -2144,17 +2140,25 @@ private fun AiAssistantPage() {
         keyInput = ""
         keyNotice = ""
         keyConfigured = withContext(Dispatchers.IO) {
-            AiApiKeyStore.hasKey(context, selectedProvider)
+            runCatching { AiApiKeyStore.hasKey(context, selectedProvider) }.getOrDefault(false)
         }
     }
 
     fun saveKey() {
         val raw = keyInput.trim()
         if (raw.isBlank() || isLoading) return
+        if (raw.length > AiApiKeyStore.MAX_KEY_LENGTH) {
+            keyNotice = "API Key 过长"
+            return
+        }
         tick()
         scope.launch {
-            val saved = withContext(Dispatchers.IO) {
-                runCatching { AiApiKeyStore.saveKey(context, selectedProvider, raw) }.isSuccess
+            val saved = try {
+                withContext(Dispatchers.IO) {
+                    runCatching { AiApiKeyStore.saveKey(context, selectedProvider, raw) }.isSuccess
+                }
+            } catch (_: Exception) {
+                false
             }
             if (saved) {
                 keyInput = ""
@@ -2162,7 +2166,7 @@ private fun AiAssistantPage() {
                 keyConfigured = true
                 keyNotice = "密钥已加密保存"
             } else {
-                keyNotice = "密钥保存失败，请重试"
+                keyNotice = "密钥保存失败，请检查存储空间后重试"
             }
         }
     }
@@ -2171,33 +2175,52 @@ private fun AiAssistantPage() {
         if (isLoading) return
         tick()
         scope.launch {
-            withContext(Dispatchers.IO) { AiApiKeyStore.clearKey(context, selectedProvider) }
-            keyInput = ""
-            keyEditorVisible = false
-            keyConfigured = false
-            keyNotice = "已删除当前服务商的密钥"
+            val removed = try {
+                withContext(Dispatchers.IO) { AiApiKeyStore.clearKey(context, selectedProvider) }
+            } catch (_: Exception) {
+                false
+            }
+            if (removed) {
+                keyInput = ""
+                keyEditorVisible = false
+                keyConfigured = false
+                keyNotice = "已删除当前服务商的密钥"
+            } else {
+                keyNotice = "删除失败，请重试"
+            }
         }
     }
 
     fun submit(scriptCheck: Boolean) {
         val text = prompt.trim()
         if (text.isBlank() || isLoading) return
+        if (text.length > AiChatClient.MAX_INPUT_CHARS) {
+            error = "输入内容过长（最多 ${AiChatClient.MAX_INPUT_CHARS} 字符）"
+            result = ""
+            return
+        }
         tick()
         val provider = selectedProvider
         isLoading = true
         error = ""
         result = ""
         scope.launch {
-            val outcome = withContext(Dispatchers.IO) {
-                val key = AiApiKeyStore.loadKey(context, provider)
-                if (key.isNullOrBlank()) {
-                    Result.failure(IllegalStateException("请先配置 ${provider.displayName} API 密钥"))
-                } else {
-                    AiChatClient.complete(provider, key, text, scriptCheck)
+            val outcome = try {
+                withContext(Dispatchers.IO) {
+                    val key = runCatching { AiApiKeyStore.loadKey(context, provider) }.getOrNull()
+                    if (key.isNullOrBlank()) {
+                        Result.failure(IllegalStateException("请先配置 ${provider.displayName} API 密钥"))
+                    } else {
+                        runCatching { AiChatClient.complete(provider, key, text, scriptCheck) }
+                            .getOrElse { Result.failure(IllegalStateException("请求失败，请检查网络或服务配置")) }
+                    }
                 }
+            } catch (_: Exception) {
+                Result.failure(IllegalStateException("请求失败，请检查网络或服务配置"))
+            } finally {
+                isLoading = false
             }
             outcome.onSuccess { result = it }.onFailure { error = it.message ?: "请求失败" }
-            isLoading = false
         }
     }
 
@@ -2252,16 +2275,13 @@ private fun AiAssistantPage() {
             ) {
                 CouiTextField(
                     value = keyInput,
-                    onValueChange = { keyInput = it },
+                    onValueChange = { value ->
+                        if (value.length <= AiApiKeyStore.MAX_KEY_LENGTH) keyInput = value
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isLoading,
                     minLines = 1,
                     maxLines = 1,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done,
-                    ),
-                    visualTransformation = PasswordVisualTransformation(),
                     dark = CouiTheme.isDark,
                     placeholder = "输入 ${selectedProvider.displayName} API Key",
                 )
@@ -2306,7 +2326,9 @@ private fun AiAssistantPage() {
         ) {
             CouiTextField(
                 value = prompt,
-                onValueChange = { prompt = it },
+                onValueChange = { value ->
+                    if (value.length <= AiChatClient.MAX_INPUT_CHARS) prompt = value
+                },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !isLoading,
                 minLines = 4,

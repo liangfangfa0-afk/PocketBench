@@ -20,6 +20,7 @@ object AiApiKeyStore {
     private const val ANDROID_KEYSTORE = "AndroidKeyStore"
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
     private const val PAYLOAD_PREFIX = "v1:"
+    const val MAX_KEY_LENGTH = 4096
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -27,20 +28,22 @@ object AiApiKeyStore {
     fun saveKey(context: Context, provider: AiProvider, rawKey: String) {
         val key = rawKey.trim()
         require(key.isNotBlank()) { "API Key 不能为空" }
+        require(key.length <= MAX_KEY_LENGTH) { "API Key 过长" }
         val encrypted = encrypt(key)
-        prefs(context).edit().putString(provider.prefKey, encrypted).apply()
+        val saved = prefs(context).edit().putString(provider.prefKey, encrypted).commit()
+        check(saved) { "密钥写入失败" }
     }
 
     fun loadKey(context: Context, provider: AiProvider): String? {
-        val stored = prefs(context).getString(provider.prefKey, null) ?: return null
+        val stored = runCatching { prefs(context).getString(provider.prefKey, null) }.getOrNull()
+            ?: return null
         return runCatching { decrypt(stored) }.getOrNull()?.takeIf { it.isNotBlank() }
     }
 
     fun hasKey(context: Context, provider: AiProvider): Boolean = loadKey(context, provider) != null
 
-    fun clearKey(context: Context, provider: AiProvider) {
-        prefs(context).edit().remove(provider.prefKey).apply()
-    }
+    fun clearKey(context: Context, provider: AiProvider): Boolean =
+        runCatching { prefs(context).edit().remove(provider.prefKey).commit() }.getOrDefault(false)
 
     private fun encrypt(plainText: String): String {
         val cipher = Cipher.getInstance(TRANSFORMATION)
