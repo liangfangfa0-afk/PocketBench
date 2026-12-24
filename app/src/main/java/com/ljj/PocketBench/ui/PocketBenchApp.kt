@@ -102,6 +102,16 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.itos.coui.textfield.TextField as CouiTextField
+import com.ljj.PocketBench.ai.AiApiKeyStore
+import com.ljj.PocketBench.ai.AiChatClient
+import com.ljj.PocketBench.ai.AiProvider
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -228,7 +238,7 @@ fun PocketBenchApp(
     } else {
         null
     }
-    val isSubPage = currentPage in setOf("search", "device", "root", "contributors", "systemWebsites", "opensource", "coloros", "harmony", "originos", "myAdaptation", "adaptationHub", "deviceCatalog", "deviceCatalogVendor", "deviceCatalogSeries", "deviceCatalogProduct", "adaptation_coloros", "adaptation_harmony", "adaptation_originos", "adaptation_xiaomi", "adaptation_honor", "adaptation_apple", "rootResourcesCategory", "rootResourcesDetail", "appVersion")
+    val isSubPage = currentPage in setOf("search", "device", "root", "contributors", "systemWebsites", "opensource", "coloros", "harmony", "originos", "myAdaptation", "adaptationHub", "deviceCatalog", "deviceCatalogVendor", "deviceCatalogSeries", "deviceCatalogProduct", "adaptation_coloros", "adaptation_harmony", "adaptation_originos", "adaptation_xiaomi", "adaptation_honor", "adaptation_apple", "rootResourcesCategory", "rootResourcesDetail", "appVersion", "ai")
 
     fun tabIndexFor(page: String): Int = when (page) {
         "rootResources" -> 1
@@ -347,6 +357,7 @@ fun PocketBenchApp(
                         "adaptation_honor" -> "MagicOS 11"
                         "adaptation_apple" -> "iOS 27"
                         "appVersion" -> "关于应用"
+                        "ai" -> "AI 助手"
                         "settings" -> "设置"
                         else -> "PocketBench"
                     }
@@ -645,6 +656,7 @@ fun PocketBenchApp(
                         onOpenRepository = { uriHandler.openUri("https://github.com/liangfangfa0-afk/PocketBench") },
                         onOpenTelegram = { uriHandler.openUri("https://t.me/LJJPocketBench") },
                     )
+                    "ai" -> AiAssistantPage()
                     "settings" -> SettingsPage(
                         onOpenNotificationSettings = onOpenNotificationSettings,
                         onOpenSourceInfo = { navigate("opensource") },
@@ -666,6 +678,7 @@ fun PocketBenchApp(
                         onOpenSystemWebsites = { navigate("systemWebsites") },
                         onOpenAdaptationHub = { navigate("adaptationHub") },
                         onOpenDeviceCatalog = { navigate("deviceCatalog") },
+                        onOpenAi = { navigate("ai") },
                     )
                 }
                 Spacer(Modifier.height(16.dp))
@@ -1101,6 +1114,7 @@ private fun HomePage(
     onOpenSystemWebsites: () -> Unit,
     onOpenAdaptationHub: () -> Unit,
     onOpenDeviceCatalog: () -> Unit,
+    onOpenAi: () -> Unit,
 ) {
     val tick = rememberTickHaptic()
     val rootStatusText = if (deviceMonitor.rootGranted) "已授权" else "未授权"
@@ -1113,6 +1127,18 @@ private fun HomePage(
     )
 
     HomeBannerCarousel()
+
+    GlassGroup {
+        Item(
+            onClick = { tick(); onOpenAi() },
+            icon = { PageItemIcon(CouiIcons.Filled.WandSpark, PageIconPurple) },
+            iconSize = 26.dp,
+            summary = { Text(text = "DeepSeek / GPT · 脚本检测与问答", kind = CouiTextKind.ItemSummary) },
+            trailing = { GlassChevron() },
+        ) {
+            Text(text = "AI 助手", kind = CouiTextKind.ItemTitle)
+        }
+    }
 
     GlassGroup(title = "本机状态") {
         Item(
@@ -2092,6 +2118,266 @@ private fun DeviceInfoStatusItem(label: String, value: String) {
 }
 
 @Composable
+private fun AiAssistantPage() {
+    val context = LocalContext.current
+    val tick = rememberTickHaptic()
+    val scope = rememberCoroutineScope()
+    var providerName by rememberSaveable { mutableStateOf(AiProvider.DEEPSEEK.name) }
+    val selectedProvider = AiProvider.entries.firstOrNull { it.name == providerName } ?: AiProvider.DEEPSEEK
+    var providerDialogVisible by rememberSaveable { mutableStateOf(false) }
+    val providerOptions = remember {
+        AiProvider.entries.map { provider ->
+            CouiSingleChoiceItem(value = provider.name, text = provider.displayName)
+        }
+    }
+    var keyConfigured by remember { mutableStateOf(false) }
+    var keyEditorVisible by remember { mutableStateOf(false) }
+    var keyInput by remember { mutableStateOf("") }
+    var keyNotice by remember { mutableStateOf("") }
+    var prompt by remember { mutableStateOf("") }
+    var result by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf("") }
+    var isLoading by remember { mutableStateOf(false) }
+
+    LaunchedEffect(selectedProvider) {
+        keyEditorVisible = false
+        keyInput = ""
+        keyNotice = ""
+        keyConfigured = withContext(Dispatchers.IO) {
+            AiApiKeyStore.hasKey(context, selectedProvider)
+        }
+    }
+
+    fun saveKey() {
+        val raw = keyInput.trim()
+        if (raw.isBlank() || isLoading) return
+        tick()
+        scope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                runCatching { AiApiKeyStore.saveKey(context, selectedProvider, raw) }.isSuccess
+            }
+            if (saved) {
+                keyInput = ""
+                keyEditorVisible = false
+                keyConfigured = true
+                keyNotice = "密钥已加密保存"
+            } else {
+                keyNotice = "密钥保存失败，请重试"
+            }
+        }
+    }
+
+    fun deleteKey() {
+        if (isLoading) return
+        tick()
+        scope.launch {
+            withContext(Dispatchers.IO) { AiApiKeyStore.clearKey(context, selectedProvider) }
+            keyInput = ""
+            keyEditorVisible = false
+            keyConfigured = false
+            keyNotice = "已删除当前服务商的密钥"
+        }
+    }
+
+    fun submit(scriptCheck: Boolean) {
+        val text = prompt.trim()
+        if (text.isBlank() || isLoading) return
+        tick()
+        val provider = selectedProvider
+        isLoading = true
+        error = ""
+        result = ""
+        scope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                val key = AiApiKeyStore.loadKey(context, provider)
+                if (key.isNullOrBlank()) {
+                    Result.failure(IllegalStateException("请先配置 ${provider.displayName} API 密钥"))
+                } else {
+                    AiChatClient.complete(provider, key, text, scriptCheck)
+                }
+            }
+            outcome.onSuccess { result = it }.onFailure { error = it.message ?: "请求失败" }
+            isLoading = false
+        }
+    }
+
+    GlassGroup(title = "模型服务") {
+        Item(
+            onClick = {
+                if (!isLoading) {
+                    tick()
+                    providerDialogVisible = true
+                }
+            },
+            icon = { PageItemIcon(CouiIcons.Filled.WandSpark, PageIconPurple) },
+            iconSize = 26.dp,
+            summary = { Text(text = "当前模型：${selectedProvider.defaultModel}", kind = CouiTextKind.ItemSummary) },
+            trailing = { Text(text = selectedProvider.displayName, kind = CouiTextKind.ItemSummary) },
+        ) {
+            Text(text = "服务提供商", kind = CouiTextKind.ItemTitle)
+        }
+        Item(
+            onClick = {
+                if (!isLoading) {
+                    tick()
+                    keyEditorVisible = !keyEditorVisible
+                    keyInput = ""
+                    keyNotice = ""
+                }
+            },
+            icon = { PageItemIcon(CouiIcons.Filled.ShieldCheck, PageIconBlue) },
+            iconSize = 26.dp,
+            summary = {
+                Text(
+                    text = if (keyConfigured) "已配置 · Keystore 加密存储" else "未配置",
+                    kind = CouiTextKind.ItemSummary,
+                )
+            },
+            trailing = {
+                Text(
+                    text = if (keyEditorVisible) "收起" else if (keyConfigured) "修改" else "配置",
+                    kind = CouiTextKind.ItemSummary,
+                )
+            },
+        ) {
+            Text(text = "API 密钥", kind = CouiTextKind.ItemTitle)
+        }
+    }
+
+    if (keyEditorVisible) {
+        GlassGroup(title = "${selectedProvider.displayName} API 密钥") {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                CouiTextField(
+                    value = keyInput,
+                    onValueChange = { keyInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isLoading,
+                    minLines = 1,
+                    maxLines = 1,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                    ),
+                    visualTransformation = PasswordVisualTransformation(),
+                    dark = CouiTheme.isDark,
+                    placeholder = "输入 ${selectedProvider.displayName} API Key",
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        onClick = ::saveKey,
+                        enabled = keyInput.isNotBlank() && !isLoading,
+                        style = CouiButtonStyle.Primary,
+                    ) {
+                        Text(text = "保存密钥", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
+                    }
+                    if (keyConfigured) {
+                        Button(
+                            modifier = Modifier.weight(1f),
+                            onClick = ::deleteKey,
+                            enabled = !isLoading,
+                            style = CouiButtonStyle.Secondary,
+                        ) {
+                            Text(text = "删除密钥", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+                if (keyNotice.isNotBlank()) {
+                    Text(text = keyNotice, kind = CouiTextKind.ItemSummary)
+                }
+                Text(
+                    text = "密钥只保存在本机，使用 Android Keystore 加密；仅用于直连 ${selectedProvider.displayName} 官方接口。",
+                    kind = CouiTextKind.ItemSummary,
+                )
+            }
+        }
+    }
+
+    GlassGroup(title = "输入") {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            CouiTextField(
+                value = prompt,
+                onValueChange = { prompt = it },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isLoading,
+                minLines = 4,
+                maxLines = 10,
+                dark = CouiTheme.isDark,
+                placeholder = "输入问题，或粘贴需要检测的脚本…",
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    modifier = Modifier.weight(1f),
+                    onClick = { submit(false) },
+                    enabled = !isLoading && prompt.isNotBlank() && keyConfigured,
+                    style = CouiButtonStyle.Primary,
+                ) {
+                    Text(
+                        text = if (isLoading) "请求中…" else "发送",
+                        kind = CouiTextKind.Button,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                Button(
+                    modifier = Modifier.weight(1f),
+                    onClick = { submit(true) },
+                    enabled = !isLoading && prompt.isNotBlank() && keyConfigured,
+                    style = CouiButtonStyle.Secondary,
+                ) {
+                    Text(text = "检测脚本", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
+                }
+            }
+            if (!keyConfigured) {
+                Text(
+                    text = "请先在上方配置 ${selectedProvider.displayName} API 密钥。",
+                    kind = CouiTextKind.ItemSummary,
+                )
+            }
+        }
+    }
+
+    GlassGroup(title = "AI 回复") {
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+        ) {
+            val displayText = when {
+                isLoading -> "正在等待 ${selectedProvider.displayName} 回复…"
+                error.isNotBlank() -> error
+                result.isNotBlank() -> result
+                else -> "发送问题后会在这里显示回复；也可以粘贴脚本后点击“检测脚本”进行风险分析。"
+            }
+            Text(text = displayText, kind = CouiTextKind.ItemSummary)
+        }
+    }
+
+    SingleChoiceDialog(
+        visible = providerDialogVisible,
+        title = "选择服务商",
+        items = providerOptions,
+        selectedValue = selectedProvider.name,
+        onItemSelected = { value ->
+            tick()
+            providerName = AiProvider.entries.firstOrNull { it.name == value }?.name ?: AiProvider.DEEPSEEK.name
+            providerDialogVisible = false
+        },
+        onDismissRequest = { providerDialogVisible = false },
+        themeTint = Color.Transparent,
+    )
+}
+
+@Composable
 private fun RootPage(controller: DeviceMonitorController) {
     val tick = rememberTickHaptic()
     GlassGroup {
@@ -2478,6 +2764,7 @@ private val ReferencedCouiComponents = listOf(
     "COUI · CouiIcons",
     "COUI · Button",
     "COUI · CouiButtonStyle",
+    "COUI · TextField",
     "COUI · Switch",
     "COUI · Checkbox",
     "COUI · Dialog",
