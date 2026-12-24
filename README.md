@@ -1,6 +1,6 @@
 # PocketBench
 
-PocketBench 是一个基于 Jetpack Compose 的 Android 工具应用，提供设备信息、ROOT 状态、资源专区、系统适配名单与云端更新等功能。当前版本：1.0.0.32。
+PocketBench 是一个基于 Jetpack Compose 的 Android 工具应用，提供设备信息、ROOT 状态、资源专区、系统适配名单与云端更新等功能。当前版本：1.0.0.33。
 
 ## 功能
 
@@ -9,7 +9,7 @@ PocketBench 是一个基于 Jetpack Compose 的 Android 工具应用，提供设
 - 设置页提供可持久保存的 COUI 跟随系统、浅色模式、深色模式三种外观选择。
 - 各页面在有界转场视口内独立滚动，避免设置分组在页面切换测量时发生重叠。
 - 设备信息页可查看设备标识、系统信息、处理器与运行环境、电池与电源状态。
-- 首页提供独立 ROOT 页面：先由本机 Root 管理器确认授权，再以只读方式补充读取白名单系统属性；普通 Android Build 字段优先读取，ROOT 不执行写入、改权限、挂载、刷写、删除或调频操作。
+- 首页提供独立 ROOT 页面：先由本机 Root 管理器确认授权，普通 Android Build 字段优先读取，ROOT 不执行写入、改权限、挂载、刷写、删除或调频操作。
 - 提供「各厂商新系统适配名单」独立入口，汇总 ColorOS、HarmonyOS、OriginOS、Xiaomi HyperOS、荣耀 MagicOS 与 Apple iOS 官方适配信息；各机型逐行展示，并区分 Beta、内测、正式升级计划与兼容名单。
 - 提供「各系统官网」页面，可直接跳转六家厂商的操作系统官方网站。
 - 提供资源专区，支持分类浏览、搜索与云端索引更新。
