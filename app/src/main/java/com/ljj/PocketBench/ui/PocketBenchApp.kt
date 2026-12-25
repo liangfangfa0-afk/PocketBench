@@ -106,6 +106,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.itos.coui.textfield.TextField as CouiTextField
 import com.ljj.PocketBench.ai.AiApiKeyStore
 import com.ljj.PocketBench.ai.AiChatClient
+import com.ljj.PocketBench.ai.AiModelStore
 import com.ljj.PocketBench.ai.AiProvider
 import com.ljj.PocketBench.ai.AppKnowledgeBase
 import com.ljj.PocketBench.ai.LocalScriptRiskAnalyzer
@@ -1137,7 +1138,7 @@ private fun HomePage(
             onClick = { tick(); onOpenAi() },
             icon = { PageItemIcon(CouiIcons.Filled.WandSpark, PageIconPurple) },
             iconSize = 26.dp,
-            summary = { Text(text = "DeepSeek / GPT · 脚本检测与问答", kind = CouiTextKind.ItemSummary) },
+            summary = { Text(text = "多模型服务 · 脚本检测与问答", kind = CouiTextKind.ItemSummary) },
             trailing = { GlassChevron() },
         ) {
             Text(text = "AI 助手", kind = CouiTextKind.ItemTitle)
@@ -2138,6 +2139,11 @@ private fun AiAssistantPage() {
     var keyEditorVisible by remember { mutableStateOf(false) }
     var keyInput by remember { mutableStateOf("") }
     var keyNotice by remember { mutableStateOf("") }
+    var selectedModel by rememberSaveable(selectedProvider.name) {
+        mutableStateOf(selectedProvider.defaultModel)
+    }
+    var modelEditorVisible by remember { mutableStateOf(false) }
+    var modelInput by remember { mutableStateOf("") }
     var prompt by remember { mutableStateOf("") }
     var result by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
@@ -2147,8 +2153,15 @@ private fun AiAssistantPage() {
         keyEditorVisible = false
         keyInput = ""
         keyNotice = ""
+        modelEditorVisible = false
+        modelInput = ""
+        selectedModel = selectedProvider.defaultModel
         keyConfigured = withContext(Dispatchers.IO) {
             runCatching { AiApiKeyStore.hasKey(context, selectedProvider) }.getOrDefault(false)
+        }
+        selectedModel = withContext(Dispatchers.IO) {
+            runCatching { AiModelStore.load(context, selectedProvider) }
+                .getOrDefault(selectedProvider.defaultModel)
         }
     }
 
@@ -2199,6 +2212,21 @@ private fun AiAssistantPage() {
         }
     }
 
+    fun saveModel() {
+        val raw = modelInput.trim()
+        if (raw.isBlank() || isLoading) return
+        if (raw.length > AiModelStore.MAX_MODEL_LENGTH || raw.any { it.isISOControl() }) return
+        tick()
+        selectedModel = raw
+        modelEditorVisible = false
+        modelInput = ""
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                runCatching { AiModelStore.save(context, selectedProvider, raw) }
+            }
+        }
+    }
+
     fun submit(scriptCheck: Boolean) {
         val text = prompt.trim()
         if (text.isBlank() || isLoading) return
@@ -2209,6 +2237,7 @@ private fun AiAssistantPage() {
         }
         tick()
         val provider = selectedProvider
+        val model = selectedModel
         isLoading = true
         error = ""
         result = ""
@@ -2240,7 +2269,7 @@ private fun AiAssistantPage() {
                         }
                         Result.failure(IllegalStateException(message))
                     } else {
-                        runCatching { AiChatClient.complete(provider, key, text, scriptCheck) }
+                        runCatching { AiChatClient.complete(provider, key, text, scriptCheck, model) }
                             .getOrElse { Result.failure(IllegalStateException("请求失败，请检查网络或服务配置")) }
                     }
                 }
@@ -2263,10 +2292,31 @@ private fun AiAssistantPage() {
             },
             icon = { PageItemIcon(CouiIcons.Filled.WandSpark, PageIconPurple) },
             iconSize = 26.dp,
-            summary = { Text(text = "当前模型：${selectedProvider.defaultModel}", kind = CouiTextKind.ItemSummary) },
+            summary = { Text(text = "${AiProvider.entries.size} 家服务商可选 · 密钥仅存本机", kind = CouiTextKind.ItemSummary) },
             trailing = { Text(text = selectedProvider.displayName, kind = CouiTextKind.ItemSummary) },
         ) {
             Text(text = "服务提供商", kind = CouiTextKind.ItemTitle)
+        }
+        Item(
+            onClick = {
+                if (!isLoading) {
+                    tick()
+                    val open = !modelEditorVisible
+                    modelEditorVisible = open
+                    modelInput = if (open) selectedModel else ""
+                }
+            },
+            icon = { PageItemIcon(CouiIcons.Filled.AI, PageIconPurple) },
+            iconSize = 26.dp,
+            summary = { Text(text = "当前模型：$selectedModel", kind = CouiTextKind.ItemSummary) },
+            trailing = {
+                Text(
+                    text = if (modelEditorVisible) "收起" else "修改",
+                    kind = CouiTextKind.ItemSummary,
+                )
+            },
+        ) {
+            Text(text = "模型名称", kind = CouiTextKind.ItemTitle)
         }
         Item(
             onClick = {
@@ -2341,7 +2391,57 @@ private fun AiAssistantPage() {
                     Text(text = keyNotice, kind = CouiTextKind.ItemSummary)
                 }
                 Text(
-                    text = "密钥只保存在本机，使用 Android Keystore 加密；仅用于直连 ${selectedProvider.displayName} 官方接口。",
+                    text = "密钥只保存在本机，使用 Android Keystore 加密；仅用于直连 ${selectedProvider.displayName} 接口。",
+                    kind = CouiTextKind.ItemSummary,
+                )
+            }
+        }
+    }
+
+    if (modelEditorVisible) {
+        GlassGroup(title = "${selectedProvider.displayName} 模型名称") {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                CouiTextField(
+                    value = modelInput,
+                    onValueChange = { value ->
+                        if (value.length <= AiModelStore.MAX_MODEL_LENGTH) modelInput = value
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isLoading,
+                    minLines = 1,
+                    maxLines = 2,
+                    dark = CouiTheme.isDark,
+                    placeholder = selectedProvider.defaultModel,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        onClick = ::saveModel,
+                        enabled = modelInput.isNotBlank() && !isLoading,
+                        style = CouiButtonStyle.Primary,
+                    ) {
+                        Text(text = "保存模型", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
+                    }
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            tick()
+                            modelInput = selectedProvider.defaultModel
+                        },
+                        enabled = !isLoading,
+                        style = CouiButtonStyle.Secondary,
+                    ) {
+                        Text(text = "恢复默认", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
+                    }
+                }
+                Text(
+                    text = "填写 ${selectedProvider.displayName} 支持的模型 ID；具体名称以服务商官方文档为准。",
                     kind = CouiTextKind.ItemSummary,
                 )
             }

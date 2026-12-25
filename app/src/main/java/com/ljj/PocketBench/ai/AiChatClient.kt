@@ -13,9 +13,12 @@ object AiChatClient {
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 60_000
     private const val MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+    private const val MAX_MODEL_CHARS = 128
+    private const val ANTHROPIC_VERSION = "2026-10-21"
     const val MAX_INPUT_CHARS = 120_000
 
     private class ResponseTooLargeException : Exception()
+    private class HttpStatusException(val statusCode: Int) : Exception()
 
     private const val SCRIPT_SYSTEM_PROMPT =
         "你是 PocketBench 内置的脚本安全检测助手。请检查用户提供的脚本或代码对 Android 设备" +
@@ -44,6 +47,7 @@ object AiChatClient {
         apiKey: String,
         input: String,
         scriptCheck: Boolean,
+        model: String = provider.defaultModel,
     ): Result<String> {
         val key = apiKey.trim()
         if (key.isBlank()) return Result.failure(IllegalStateException("请先配置 API 密钥"))
@@ -52,75 +56,46 @@ object AiChatClient {
         if (text.length > MAX_INPUT_CHARS) {
             return Result.failure(IllegalStateException("输入内容过长（最多 $MAX_INPUT_CHARS 字符）"))
         }
+        val modelId = model.trim()
+        if (modelId.isBlank()) return Result.failure(IllegalStateException("请先填写模型名称"))
+        if (modelId.length > MAX_MODEL_CHARS || modelId.any { it.isISOControl() }) {
+            return Result.failure(IllegalStateException("模型名称格式无效"))
+        }
+        val endpoint = runCatching { URL(provider.endpoint) }.getOrNull()
+        if (endpoint == null || !endpoint.protocol.equals("https", ignoreCase = true)) {
+            return Result.failure(IllegalStateException("接口地址不安全"))
+        }
 
-        var connection: HttpURLConnection? = null
+        val systemPrompt =
+            if (scriptCheck) SCRIPT_SYSTEM_PROMPT + LocalScriptRiskAnalyzer.hint(text) else CHAT_SYSTEM_PROMPT
+
         return try {
-            val url = URL(provider.endpoint)
-            if (!url.protocol.equals("https", ignoreCase = true)) {
-                return Result.failure(IllegalStateException("接口地址不安全"))
-            }
-            val payload = JSONObject().apply {
-                put("model", provider.defaultModel)
-                put("stream", false)
-                put("temperature", if (scriptCheck) 0.2 else 0.7)
-                put(
-                    "messages",
-                    JSONArray().apply {
-                        put(JSONObject().apply {
-                            put("role", "system")
-                            put(
-                                "content",
-                                if (scriptCheck) SCRIPT_SYSTEM_PROMPT + LocalScriptRiskAnalyzer.hint(text) else CHAT_SYSTEM_PROMPT,
-                            )
-                        })
-                        put(JSONObject().apply {
-                            put("role", "user")
-                            put("content", text)
-                        })
-                    },
+            val raw = when (provider.apiStyle) {
+                AiApiStyle.OPENAI -> postJson(
+                    provider.endpoint,
+                    openAiPayload(modelId, systemPrompt, text, scriptCheck),
+                    mapOf("Authorization" to "Bearer $key"),
+                )
+                AiApiStyle.ANTHROPIC -> postJson(
+                    provider.endpoint,
+                    anthropicPayload(modelId, systemPrompt, text),
+                    mapOf(
+                        "x-api-key" to key,
+                        "anthropic-version" to ANTHROPIC_VERSION,
+                    ),
                 )
             }
-
-            connection = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = CONNECT_TIMEOUT_MS
-                readTimeout = READ_TIMEOUT_MS
-                doOutput = true
-                useCaches = false
-                setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                setRequestProperty("Accept", "application/json")
-                setRequestProperty("Authorization", "Bearer $key")
+            val content = when (provider.apiStyle) {
+                AiApiStyle.OPENAI -> parseOpenAiContent(raw)
+                AiApiStyle.ANTHROPIC -> parseAnthropicContent(raw)
             }
-            connection.outputStream.use { output ->
-                output.write(payload.toString().toByteArray(Charsets.UTF_8))
-            }
-
-            val code = connection.responseCode
-            val raw = readLimited(if (code in 200..299) connection.inputStream else connection.errorStream)
-            if (code !in 200..299) {
-                val message = when (code) {
-                    401, 403 -> "API 密钥无效或无权限"
-                    429 -> "请求过于频繁或额度不足"
-                    in 500..599 -> "服务暂时不可用"
-                    else -> "请求失败"
-                }
-                return Result.failure(IllegalStateException("$message（HTTP $code）"))
-            }
-
-            val content = runCatching {
-                JSONObject(raw)
-                    .optJSONArray("choices")
-                    ?.optJSONObject(0)
-                    ?.optJSONObject("message")
-                    ?.optString("content")
-                    .orEmpty()
-                    .trim()
-            }.getOrDefault("")
             if (content.isBlank()) {
                 Result.failure(IllegalStateException("服务返回了空内容"))
             } else {
                 Result.success(content)
             }
+        } catch (error: HttpStatusException) {
+            Result.failure(IllegalStateException(httpErrorMessage(error.statusCode)))
         } catch (_: ResponseTooLargeException) {
             Result.failure(IllegalStateException("服务返回内容过长，已中止"))
         } catch (_: SocketTimeoutException) {
@@ -129,9 +104,128 @@ object AiChatClient {
             Result.failure(IllegalStateException("无法连接服务，请检查网络"))
         } catch (_: Exception) {
             Result.failure(IllegalStateException("请求失败，请检查网络或服务配置"))
+        }
+    }
+
+    private fun openAiPayload(
+        modelId: String,
+        systemPrompt: String,
+        text: String,
+        scriptCheck: Boolean,
+    ): JSONObject = JSONObject().apply {
+        put("model", modelId)
+        put("stream", false)
+        put("temperature", if (scriptCheck) 0.2 else 0.7)
+        put(
+            "messages",
+            JSONArray().apply {
+                put(JSONObject().apply {
+                    put("role", "system")
+                    put("content", systemPrompt)
+                })
+                put(JSONObject().apply {
+                    put("role", "user")
+                    put("content", text)
+                })
+            },
+        )
+    }
+
+    private fun anthropicPayload(
+        modelId: String,
+        systemPrompt: String,
+        text: String,
+    ): JSONObject = JSONObject().apply {
+        put("model", modelId)
+        put("max_tokens", 8192)
+        put("stream", false)
+        put(
+            "system",
+            JSONArray().put(JSONObject().apply {
+                put("type", "text")
+                put("text", systemPrompt)
+            }),
+        )
+        put(
+            "messages",
+            JSONArray().put(JSONObject().apply {
+                put("role", "user")
+                put("content", text)
+            }),
+        )
+    }
+
+    private fun parseOpenAiContent(raw: String): String = runCatching {
+        val content = JSONObject(raw)
+            .optJSONArray("choices")
+            ?.optJSONObject(0)
+            ?.optJSONObject("message")
+            ?.opt("content")
+        when (content) {
+            is String -> content.trim()
+            is JSONArray -> buildString {
+                for (index in 0 until content.length()) {
+                    val part = content.optJSONObject(index) ?: continue
+                    if (part.optString("type") == "text") append(part.optString("text"))
+                }
+            }.trim()
+            else -> ""
+        }
+    }.getOrDefault("")
+
+    private fun parseAnthropicContent(raw: String): String = runCatching {
+        val blocks = JSONObject(raw).optJSONArray("content") ?: return@runCatching ""
+        buildString {
+            for (index in 0 until blocks.length()) {
+                val block = blocks.optJSONObject(index) ?: continue
+                if (block.optString("type") == "text") append(block.optString("text"))
+            }
+        }.trim()
+    }.getOrDefault("")
+
+    private fun postJson(
+        endpoint: String,
+        payload: JSONObject,
+        headers: Map<String, String>,
+    ): String {
+        var connection: HttpURLConnection? = null
+        try {
+            val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
+                doOutput = true
+                useCaches = false
+                setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                setRequestProperty("Accept", "application/json")
+            }
+            connection = conn
+            headers.forEach { (name, value) -> conn.setRequestProperty(name, value) }
+            conn.outputStream.use { output ->
+                output.write(payload.toString().toByteArray(Charsets.UTF_8))
+            }
+
+            val code = conn.responseCode
+            if (code !in 200..299) {
+                runCatching { readLimited(conn.errorStream) }
+                throw HttpStatusException(code)
+            }
+            return readLimited(conn.inputStream)
         } finally {
             runCatching { connection?.disconnect() }
         }
+    }
+
+    private fun httpErrorMessage(code: Int): String {
+        val message = when (code) {
+            400 -> "请求参数无效，请检查模型名称"
+            401, 403 -> "API 密钥无效或无权限"
+            404 -> "接口或模型不存在，请检查模型名称"
+            429 -> "请求过于频繁或额度不足"
+            in 500..599 -> "服务暂时不可用"
+            else -> "请求失败"
+        }
+        return "$message（HTTP $code）"
     }
 
     private fun readLimited(stream: InputStream?): String {
