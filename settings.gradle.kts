@@ -5,5 +5,5 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories { google(); mavenCentral(); maven("https://jitpack.io") }
 }
-rootProject.name = "极客实验室"
+rootProject.name = "PocketBench"
 include(":app")
