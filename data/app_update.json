@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "config_version": "2026.12.25.34.2",
+  "config_version": "2026.12.25.35.1",
   "updated_at": "2026-12-25",
-  "version_code": 34,
-  "version_name": "1.0.0.34",
+  "version_code": 35,
+  "version_name": "1.0.0.35",
   "title": "极客实验室更新公告",
-  "changelog": "应用正式更名为极客实验室包名保持不变 请认准极客实验室官方！\n1.0.0.34\n更新公告\n1. 【优化】AI  AI界面全面优化 带来了更有质感的 UI 设计\n2. 【修复】修复已知问题 提升应用整体稳定性\n1.0.0.33\n更新公告\n1. 【新增】新增 AI 助手 用户可自主填写 API Key 接入 DeepSeek  ChatGPT 两种模型接口\n2. 【新增】新增脚本检测功能 可在 AI 内直接检测危险脚本 目前仅支持未加密文本的检测\n3. 【新增】AI 回复页新增删除聊天记录按钮离开页面或退出应用后聊天记录自动清空\n4. 【新增】新增本地应用信息库与本地高危规则 应用信息和危险脚本优先本地处理\n5. 【修复】修复子页面返回后列表滚动位置重置的问题\n6. 【优化】优化底部导航栏出现多余震动的问题\n7. 【优化】优化条栏右侧箭头方向 统一改为横向向右\n8. 【优化】优化贡献人员的位置与排序\n9. 【修复】修复应用内刷新率不固定 部分场景卡顿的问题\n10. 【优化】优化开源组件引用与组件列表展示\n11. 【优化】优化关于应用页面布局\n12. 【优化】修复已知bug 提升应用整体稳定性\n-----------------------------------------------------------------------\n【说明】此应用内的一切内容（包括但不限于）均为本人开发  禁止用于任何违法的行为",
+  "changelog": "应用正式更名为极客实验室包名保持不变 请认准极客实验室官方！\n1.0.0.35\n更新公告\n1. 【优化】AI  AI界面全面优化 带来了更有质感的 UI 设计\n2. 【修复】修复已知问题 提升应用整体稳定性\n1.0.0.34\n更新公告\n1. 【新增】新增 AI 助手 用户可自主填写 API Key 接入 DeepSeek  ChatGPT 两种模型接口\n2. 【新增】新增脚本检测功能 可在 AI 内直接检测危险脚本 目前仅支持未加密文本的检测\n3. 【新增】AI 回复页新增删除聊天记录按钮离开页面或退出应用后聊天记录自动清空\n4. 【新增】新增本地应用信息库与本地高危规则 应用信息和危险脚本优先本地处理\n5. 【修复】修复子页面返回后列表滚动位置重置的问题\n6. 【优化】优化底部导航栏出现多余震动的问题\n7. 【优化】优化条栏右侧箭头方向 统一改为横向向右\n8. 【优化】优化贡献人员的位置与排序\n9. 【修复】修复应用内刷新率不固定 部分场景卡顿的问题\n10. 【优化】优化开源组件引用与组件列表展示\n11. 【优化】优化关于应用页面布局\n12. 【优化】修复已知bug 提升应用整体稳定性\n-----------------------------------------------------------------------\n【说明】此应用内的一切内容（包括但不限于）均为本人开发  禁止用于任何违法的行为",
   "apk_urls": [
-    "https://ghfast.top/https://github.com/liangfangfa0-afk/GeekLab/releases/download/v1.0.0.34/GeekLab-1.0.0.34.apk",
-    "https://github.com/liangfangfa0-afk/GeekLab/releases/download/v1.0.0.34/GeekLab-1.0.0.34.apk",
-    "https://gh-proxy.com/https://github.com/liangfangfa0-afk/GeekLab/releases/download/v1.0.0.34/GeekLab-1.0.0.34.apk"
+    "https://ghfast.top/https://github.com/liangfangfa0-afk/GeekLab/releases/download/v1.0.0.35/GeekLab-1.0.0.35.apk",
+    "https://github.com/liangfangfa0-afk/GeekLab/releases/download/v1.0.0.35/GeekLab-1.0.0.35.apk",
+    "https://gh-proxy.com/https://github.com/liangfangfa0-afk/GeekLab/releases/download/v1.0.0.35/GeekLab-1.0.0.35.apk"
   ],
-  "apk_size": 38263157,
-  "apk_sha256": "de890758b44f8f90e22f67051992a6445df2243ec654d0bc30ef5cad61a889d8",
+  "apk_size": 38263791,
+  "apk_sha256": "ffbeb0d88e087b16e7dc9aef5928a5beb1fafdfa20c8806d781637c853b5a81b",
   "allow_reinstall": true
 }
