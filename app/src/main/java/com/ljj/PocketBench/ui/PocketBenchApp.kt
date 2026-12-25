@@ -104,12 +104,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.rememberCoroutineScope
 import com.itos.coui.textfield.TextField as CouiTextField
-import com.ljj.PocketBench.ai.AiApiKeyStore
-import com.ljj.PocketBench.ai.AiChatClient
-import com.ljj.PocketBench.ai.AiModelStore
-import com.ljj.PocketBench.ai.AiProvider
-import com.ljj.PocketBench.ai.AppKnowledgeBase
-import com.ljj.PocketBench.ai.LocalScriptRiskAnalyzer
+
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.ui.unit.dp
@@ -592,6 +587,14 @@ fun PocketBenchApp(
                 },
                 label = "PocketBenchPageTransition",
         ) { page ->
+            if (page == "ai") {
+                AiChatPage(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding)
+                        .consumeWindowInsets(contentPadding),
+                )
+            } else {
             val scrollKey = when (page) {
                 "rootResourcesCategory" -> "rootResourcesCategory:$selectedRootCategory"
                 "rootResourcesDetail" -> "rootResourcesDetail:$selectedRootResource"
@@ -661,7 +664,6 @@ fun PocketBenchApp(
                         onOpenRepository = { uriHandler.openUri("https://github.com/liangfangfa0-afk/PocketBench") },
                         onOpenTelegram = { uriHandler.openUri("https://t.me/LJJPocketBench") },
                     )
-                    "ai" -> AiAssistantPage()
                     "settings" -> SettingsPage(
                         onOpenNotificationSettings = onOpenNotificationSettings,
                         onOpenSourceInfo = { navigate("opensource") },
@@ -687,6 +689,7 @@ fun PocketBenchApp(
                     )
                 }
                 Spacer(Modifier.height(16.dp))
+            }
             }
         }
             }
@@ -966,13 +969,13 @@ private fun CouiAnnouncementTopBarButton(onClick: () -> Unit) {
     }
 }
 
-private val PageIconBlue = Color(0xFF0A84FF)
-private val PageIconGreen = Color(0xFF34C759)
-private val PageIconOrange = Color(0xFFFF9500)
-private val PageIconPurple = Color(0xFFAF52DE)
+internal val PageIconBlue = Color(0xFF0A84FF)
+internal val PageIconGreen = Color(0xFF34C759)
+internal val PageIconOrange = Color(0xFFFF9500)
+internal val PageIconPurple = Color(0xFFAF52DE)
 
 @Composable
-private fun PageItemIcon(icon: ImageVector, tint: Color) {
+internal fun PageItemIcon(icon: ImageVector, tint: Color) {
     Image(
         imageVector = icon,
         contentDescription = null,
@@ -982,7 +985,7 @@ private fun PageItemIcon(icon: ImageVector, tint: Color) {
 }
 
 @Composable
-private fun rememberTickHaptic(): () -> Unit {
+internal fun rememberTickHaptic(): () -> Unit {
     val haptic = LocalHapticFeedback.current
     return remember(haptic) {
         { haptic.performHapticFeedback(HapticFeedbackType.SegmentTick) }
@@ -997,7 +1000,7 @@ private data class HomeShortcut(
 )
 
 @Composable
-private fun GlassCard(
+internal fun GlassCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -1010,7 +1013,7 @@ private fun GlassCard(
 }
 
 @Composable
-private fun GlassGroup(
+internal fun GlassGroup(
     modifier: Modifier = Modifier,
     title: String? = null,
     footer: String? = null,
@@ -1056,7 +1059,7 @@ private fun Group(
 }
 
 @Composable
-private fun GlassChevron() {
+internal fun GlassChevron() {
     CouiIcon(
         imageVector = CouiIcons.Outlined.Next,
         contentDescription = null,
@@ -1138,7 +1141,7 @@ private fun HomePage(
             onClick = { tick(); onOpenAi() },
             icon = { PageItemIcon(CouiIcons.Filled.WandSpark, PageIconPurple) },
             iconSize = 26.dp,
-            summary = { Text(text = "多模型服务 · 脚本检测与问答", kind = CouiTextKind.ItemSummary) },
+            summary = { Text(text = "多模型聊天 · 拍照问图与脚本检测", kind = CouiTextKind.ItemSummary) },
             trailing = { GlassChevron() },
         ) {
             Text(text = "AI 助手", kind = CouiTextKind.ItemTitle)
@@ -2120,426 +2123,6 @@ private fun DeviceInfoStatusItem(label: String, value: String) {
             )
         }
     }
-}
-
-@Composable
-private fun AiAssistantPage() {
-    val context = LocalContext.current
-    val tick = rememberTickHaptic()
-    val scope = rememberCoroutineScope()
-    var providerName by rememberSaveable { mutableStateOf(AiProvider.DEEPSEEK.name) }
-    val selectedProvider = AiProvider.entries.firstOrNull { it.name == providerName } ?: AiProvider.DEEPSEEK
-    var providerDialogVisible by rememberSaveable { mutableStateOf(false) }
-    val providerOptions = remember {
-        AiProvider.entries.map { provider ->
-            CouiSingleChoiceItem(value = provider.name, text = provider.displayName)
-        }
-    }
-    var keyConfigured by remember { mutableStateOf(false) }
-    var keyEditorVisible by remember { mutableStateOf(false) }
-    var keyInput by remember { mutableStateOf("") }
-    var keyNotice by remember { mutableStateOf("") }
-    var selectedModel by rememberSaveable(selectedProvider.name) {
-        mutableStateOf(selectedProvider.defaultModel)
-    }
-    var modelEditorVisible by remember { mutableStateOf(false) }
-    var modelInput by remember { mutableStateOf("") }
-    var prompt by remember { mutableStateOf("") }
-    var result by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf("") }
-    var isLoading by remember { mutableStateOf(false) }
-
-    LaunchedEffect(selectedProvider) {
-        keyEditorVisible = false
-        keyInput = ""
-        keyNotice = ""
-        modelEditorVisible = false
-        modelInput = ""
-        selectedModel = selectedProvider.defaultModel
-        keyConfigured = withContext(Dispatchers.IO) {
-            runCatching { AiApiKeyStore.hasKey(context, selectedProvider) }.getOrDefault(false)
-        }
-        selectedModel = withContext(Dispatchers.IO) {
-            runCatching { AiModelStore.load(context, selectedProvider) }
-                .getOrDefault(selectedProvider.defaultModel)
-        }
-    }
-
-    fun saveKey() {
-        val raw = keyInput.trim()
-        if (raw.isBlank() || isLoading) return
-        if (raw.length > AiApiKeyStore.MAX_KEY_LENGTH) {
-            keyNotice = "API Key 过长"
-            return
-        }
-        tick()
-        scope.launch {
-            val saved = try {
-                withContext(Dispatchers.IO) {
-                    runCatching { AiApiKeyStore.saveKey(context, selectedProvider, raw) }.isSuccess
-                }
-            } catch (_: Exception) {
-                false
-            }
-            if (saved) {
-                keyInput = ""
-                keyEditorVisible = false
-                keyConfigured = true
-                keyNotice = "密钥已加密保存"
-            } else {
-                keyNotice = "密钥保存失败，请检查存储空间后重试"
-            }
-        }
-    }
-
-    fun deleteKey() {
-        if (isLoading) return
-        tick()
-        scope.launch {
-            val removed = try {
-                withContext(Dispatchers.IO) { AiApiKeyStore.clearKey(context, selectedProvider) }
-            } catch (_: Exception) {
-                false
-            }
-            if (removed) {
-                keyInput = ""
-                keyEditorVisible = false
-                keyConfigured = false
-                keyNotice = "已删除当前服务商的密钥"
-            } else {
-                keyNotice = "删除失败，请重试"
-            }
-        }
-    }
-
-    fun saveModel() {
-        val raw = modelInput.trim()
-        if (raw.isBlank() || isLoading) return
-        if (raw.length > AiModelStore.MAX_MODEL_LENGTH || raw.any { it.isISOControl() }) return
-        tick()
-        selectedModel = raw
-        modelEditorVisible = false
-        modelInput = ""
-        scope.launch {
-            withContext(Dispatchers.IO) {
-                runCatching { AiModelStore.save(context, selectedProvider, raw) }
-            }
-        }
-    }
-
-    fun submit(scriptCheck: Boolean) {
-        val text = prompt.trim()
-        if (text.isBlank() || isLoading) return
-        if (text.length > AiChatClient.MAX_INPUT_CHARS) {
-            error = "输入内容过长（最多 ${AiChatClient.MAX_INPUT_CHARS} 字符）"
-            result = ""
-            return
-        }
-        tick()
-        val provider = selectedProvider
-        val model = selectedModel
-        isLoading = true
-        error = ""
-        result = ""
-        scope.launch {
-            val localResult = try {
-                withContext(Dispatchers.IO) {
-                    if (scriptCheck) {
-                        LocalScriptRiskAnalyzer.analyze(text)
-                    } else {
-                        AppKnowledgeBase.findAnswer(context, text)?.format()
-                    }
-                }
-            } catch (_: Exception) {
-                null
-            }
-            if (localResult != null) {
-                result = localResult
-                isLoading = false
-                return@launch
-            }
-            val outcome = try {
-                withContext(Dispatchers.IO) {
-                    val key = runCatching { AiApiKeyStore.loadKey(context, provider) }.getOrNull()
-                    if (key.isNullOrBlank()) {
-                        val message = if (scriptCheck) {
-                            "本地规则未覆盖该脚本，且未配置 ${provider.displayName} API 密钥；请先配置密钥后使用模型补充分析"
-                        } else {
-                            "本地信息库没有找到相关内容，且未配置 ${provider.displayName} API 密钥；请先配置密钥后再提问"
-                        }
-                        Result.failure(IllegalStateException(message))
-                    } else {
-                        runCatching { AiChatClient.complete(provider, key, text, scriptCheck, model) }
-                            .getOrElse { Result.failure(IllegalStateException("请求失败，请检查网络或服务配置")) }
-                    }
-                }
-            } catch (_: Exception) {
-                Result.failure(IllegalStateException("请求失败，请检查网络或服务配置"))
-            } finally {
-                isLoading = false
-            }
-            outcome.onSuccess { result = it }.onFailure { error = it.message ?: "请求失败" }
-        }
-    }
-
-    GlassGroup(title = "模型服务") {
-        Item(
-            onClick = {
-                if (!isLoading) {
-                    tick()
-                    providerDialogVisible = true
-                }
-            },
-            icon = { PageItemIcon(CouiIcons.Filled.WandSpark, PageIconPurple) },
-            iconSize = 26.dp,
-            summary = { Text(text = "${AiProvider.entries.size} 家服务商可选 · 密钥仅存本机", kind = CouiTextKind.ItemSummary) },
-            trailing = { Text(text = selectedProvider.displayName, kind = CouiTextKind.ItemSummary) },
-        ) {
-            Text(text = "服务提供商", kind = CouiTextKind.ItemTitle)
-        }
-        Item(
-            onClick = {
-                if (!isLoading) {
-                    tick()
-                    val open = !modelEditorVisible
-                    modelEditorVisible = open
-                    modelInput = if (open) selectedModel else ""
-                }
-            },
-            icon = { PageItemIcon(CouiIcons.Filled.AI, PageIconPurple) },
-            iconSize = 26.dp,
-            summary = { Text(text = "当前模型：$selectedModel", kind = CouiTextKind.ItemSummary) },
-            trailing = {
-                Text(
-                    text = if (modelEditorVisible) "收起" else "修改",
-                    kind = CouiTextKind.ItemSummary,
-                )
-            },
-        ) {
-            Text(text = "模型名称", kind = CouiTextKind.ItemTitle)
-        }
-        Item(
-            onClick = {
-                if (!isLoading) {
-                    tick()
-                    keyEditorVisible = !keyEditorVisible
-                    keyInput = ""
-                    keyNotice = ""
-                }
-            },
-            icon = { PageItemIcon(CouiIcons.Filled.ShieldCheck, PageIconBlue) },
-            iconSize = 26.dp,
-            summary = {
-                Text(
-                    text = if (keyConfigured) "已配置 · Keystore 加密存储" else "未配置",
-                    kind = CouiTextKind.ItemSummary,
-                )
-            },
-            trailing = {
-                Text(
-                    text = if (keyEditorVisible) "收起" else if (keyConfigured) "修改" else "配置",
-                    kind = CouiTextKind.ItemSummary,
-                )
-            },
-        ) {
-            Text(text = "API 密钥", kind = CouiTextKind.ItemTitle)
-        }
-    }
-
-    if (keyEditorVisible) {
-        GlassGroup(title = "${selectedProvider.displayName} API 密钥") {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                CouiTextField(
-                    value = keyInput,
-                    onValueChange = { value ->
-                        if (value.length <= AiApiKeyStore.MAX_KEY_LENGTH) keyInput = value
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !isLoading,
-                    minLines = 1,
-                    maxLines = 1,
-                    dark = CouiTheme.isDark,
-                    placeholder = "输入 ${selectedProvider.displayName} API Key",
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        onClick = ::saveKey,
-                        enabled = keyInput.isNotBlank() && !isLoading,
-                        style = CouiButtonStyle.Primary,
-                    ) {
-                        Text(text = "保存密钥", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
-                    }
-                    if (keyConfigured) {
-                        Button(
-                            modifier = Modifier.weight(1f),
-                            onClick = ::deleteKey,
-                            enabled = !isLoading,
-                            style = CouiButtonStyle.Secondary,
-                        ) {
-                            Text(text = "删除密钥", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
-                        }
-                    }
-                }
-                if (keyNotice.isNotBlank()) {
-                    Text(text = keyNotice, kind = CouiTextKind.ItemSummary)
-                }
-                Text(
-                    text = "密钥只保存在本机，使用 Android Keystore 加密；仅用于直连 ${selectedProvider.displayName} 接口。",
-                    kind = CouiTextKind.ItemSummary,
-                )
-            }
-        }
-    }
-
-    if (modelEditorVisible) {
-        GlassGroup(title = "${selectedProvider.displayName} 模型名称") {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                CouiTextField(
-                    value = modelInput,
-                    onValueChange = { value ->
-                        if (value.length <= AiModelStore.MAX_MODEL_LENGTH) modelInput = value
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !isLoading,
-                    minLines = 1,
-                    maxLines = 2,
-                    dark = CouiTheme.isDark,
-                    placeholder = selectedProvider.defaultModel,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        onClick = ::saveModel,
-                        enabled = modelInput.isNotBlank() && !isLoading,
-                        style = CouiButtonStyle.Primary,
-                    ) {
-                        Text(text = "保存模型", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
-                    }
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            tick()
-                            modelInput = selectedProvider.defaultModel
-                        },
-                        enabled = !isLoading,
-                        style = CouiButtonStyle.Secondary,
-                    ) {
-                        Text(text = "恢复默认", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
-                    }
-                }
-                Text(
-                    text = "填写 ${selectedProvider.displayName} 支持的模型 ID；具体名称以服务商官方文档为准。",
-                    kind = CouiTextKind.ItemSummary,
-                )
-            }
-        }
-    }
-
-    GlassGroup(title = "输入") {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            CouiTextField(
-                value = prompt,
-                onValueChange = { value ->
-                    if (value.length <= AiChatClient.MAX_INPUT_CHARS) prompt = value
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !isLoading,
-                minLines = 4,
-                maxLines = 10,
-                dark = CouiTheme.isDark,
-                placeholder = "输入问题，或粘贴需要检测的脚本…",
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    modifier = Modifier.weight(1f),
-                    onClick = { submit(false) },
-                    enabled = !isLoading && prompt.isNotBlank(),
-                    style = CouiButtonStyle.Primary,
-                ) {
-                    Text(
-                        text = if (isLoading) "请求中…" else "发送",
-                        kind = CouiTextKind.Button,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                Button(
-                    modifier = Modifier.weight(1f),
-                    onClick = { submit(true) },
-                    enabled = !isLoading && prompt.isNotBlank(),
-                    style = CouiButtonStyle.Secondary,
-                ) {
-                    Text(text = "检测脚本", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
-                }
-            }
-            if (!keyConfigured) {
-                Text(
-                    text = "应用信息可直接提问，本地信息库会优先回答；开放问答与规则未覆盖的脚本分析需要先配置 ${selectedProvider.displayName} API 密钥。",
-                    kind = CouiTextKind.ItemSummary,
-                )
-            }
-        }
-    }
-
-    GlassGroup(title = "AI 回复") {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            val displayText = when {
-                isLoading -> "正在处理…"
-                error.isNotBlank() -> error
-                result.isNotBlank() -> result
-                else -> "发送问题后会在这里显示回复；应用信息优先由本地信息库回答，脚本检测优先使用本地高危规则。"
-            }
-            Text(text = displayText, kind = CouiTextKind.ItemSummary)
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    tick()
-                    prompt = ""
-                    result = ""
-                    error = ""
-                },
-                enabled = !isLoading && (prompt.isNotBlank() || result.isNotBlank() || error.isNotBlank()),
-                style = CouiButtonStyle.Secondary,
-            ) {
-                Text(text = "删除聊天记录", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
-            }
-        }
-    }
-
-    SingleChoiceDialog(
-        visible = providerDialogVisible,
-        title = "选择服务商",
-        items = providerOptions,
-        selectedValue = selectedProvider.name,
-        onItemSelected = { value ->
-            tick()
-            providerName = AiProvider.entries.firstOrNull { it.name == value }?.name ?: AiProvider.DEEPSEEK.name
-            providerDialogVisible = false
-        },
-        onDismissRequest = { providerDialogVisible = false },
-        themeTint = Color.Transparent,
-    )
 }
 
 @Composable

@@ -9,12 +9,21 @@ import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
 
+data class AiChatHistoryMessage(
+    val role: String,
+    val text: String,
+    val imageBase64: String? = null,
+    val imageMimeType: String = "image/jpeg",
+)
+
 object AiChatClient {
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 60_000
     private const val MAX_RESPONSE_BYTES = 2 * 1024 * 1024
     private const val MAX_MODEL_CHARS = 128
+    private const val MAX_IMAGE_BASE64_CHARS = 6 * 1024 * 1024
     private const val ANTHROPIC_VERSION = "2026-10-21"
+    private val supportedImageMimeTypes = setOf("image/jpeg", "image/png", "image/webp")
     const val MAX_INPUT_CHARS = 120_000
 
     private class ResponseTooLargeException : Exception()
@@ -48,13 +57,20 @@ object AiChatClient {
         input: String,
         scriptCheck: Boolean,
         model: String = provider.defaultModel,
+        history: List<AiChatHistoryMessage> = emptyList(),
+        imageBase64: String? = null,
+        imageMimeType: String = "image/jpeg",
     ): Result<String> {
         val key = apiKey.trim()
         if (key.isBlank()) return Result.failure(IllegalStateException("请先配置 API 密钥"))
         val text = input.trim()
-        if (text.isBlank()) return Result.failure(IllegalStateException("请输入内容"))
+        val image = imageBase64?.trim()?.takeIf { it.isNotBlank() }
+        if (text.isBlank() && image == null) return Result.failure(IllegalStateException("请输入内容"))
         if (text.length > MAX_INPUT_CHARS) {
             return Result.failure(IllegalStateException("输入内容过长（最多 $MAX_INPUT_CHARS 字符）"))
+        }
+        if (image != null && image.length > MAX_IMAGE_BASE64_CHARS) {
+            return Result.failure(IllegalStateException("图片过大，请换一张较小的图片"))
         }
         val modelId = model.trim()
         if (modelId.isBlank()) return Result.failure(IllegalStateException("请先填写模型名称"))
@@ -66,6 +82,8 @@ object AiChatClient {
             return Result.failure(IllegalStateException("接口地址不安全"))
         }
 
+        val mime = imageMimeType.takeIf { it in supportedImageMimeTypes } ?: "image/jpeg"
+        val conversation = buildConversation(history, text, image, mime)
         val systemPrompt =
             if (scriptCheck) SCRIPT_SYSTEM_PROMPT + LocalScriptRiskAnalyzer.hint(text) else CHAT_SYSTEM_PROMPT
 
@@ -73,12 +91,12 @@ object AiChatClient {
             val raw = when (provider.apiStyle) {
                 AiApiStyle.OPENAI -> postJson(
                     provider.endpoint,
-                    openAiPayload(modelId, systemPrompt, text, scriptCheck),
+                    openAiPayload(modelId, systemPrompt, conversation, scriptCheck),
                     mapOf("Authorization" to "Bearer $key"),
                 )
                 AiApiStyle.ANTHROPIC -> postJson(
                     provider.endpoint,
-                    anthropicPayload(modelId, systemPrompt, text),
+                    anthropicPayload(modelId, systemPrompt, conversation),
                     mapOf(
                         "x-api-key" to key,
                         "anthropic-version" to ANTHROPIC_VERSION,
@@ -107,10 +125,67 @@ object AiChatClient {
         }
     }
 
+    private fun buildConversation(
+        history: List<AiChatHistoryMessage>,
+        input: String,
+        imageBase64: String?,
+        imageMimeType: String,
+    ): List<AiChatHistoryMessage> {
+        val normalized = mutableListOf<AiChatHistoryMessage>()
+        for (item in history.takeLast(16)) {
+            val role = item.role.lowercase()
+            if (role != "user" && role != "assistant") continue
+            val text = item.text.trim()
+            val image = item.imageBase64?.trim()?.takeIf { it.isNotBlank() }
+            if (text.isBlank() && image == null) continue
+            val clean = AiChatHistoryMessage(role, text, image, item.imageMimeType)
+            val last = normalized.lastOrNull()
+            if (last != null && last.role == role) {
+                normalized[normalized.lastIndex] = mergeMessages(last, clean)
+            } else {
+                normalized += clean
+            }
+        }
+        val currentText = input.trim().ifBlank { if (imageBase64 != null) "请查看这张图片。" else "" }
+        val current = AiChatHistoryMessage("user", currentText, imageBase64, imageMimeType)
+        val last = normalized.lastOrNull()
+        if (last?.role == "user") {
+            normalized[normalized.lastIndex] = mergeMessages(last, current)
+        } else {
+            normalized += current
+        }
+
+        val trimmed = normalized.takeLast(14).dropWhile { it.role != "user" }.ifEmpty { normalized.takeLast(14) }
+        val keepImageIndices = trimmed.indices.filter { trimmed[it].role == "user" }.takeLast(2).toSet()
+        return trimmed.mapIndexed { index, message ->
+            if (message.imageBase64 != null && index !in keepImageIndices) {
+                message.copy(imageBase64 = null)
+            } else {
+                message
+            }
+        }
+    }
+
+    private fun mergeMessages(
+        first: AiChatHistoryMessage,
+        second: AiChatHistoryMessage,
+    ): AiChatHistoryMessage {
+        val text = listOf(first.text.trim(), second.text.trim())
+            .filter { it.isNotBlank() }
+            .joinToString("\n\n")
+        val secondImage = second.imageBase64?.takeIf { it.isNotBlank() }
+        return AiChatHistoryMessage(
+            role = first.role,
+            text = text,
+            imageBase64 = secondImage ?: first.imageBase64,
+            imageMimeType = if (secondImage != null) second.imageMimeType else first.imageMimeType,
+        )
+    }
+
     private fun openAiPayload(
         modelId: String,
         systemPrompt: String,
-        text: String,
+        conversation: List<AiChatHistoryMessage>,
         scriptCheck: Boolean,
     ): JSONObject = JSONObject().apply {
         put("model", modelId)
@@ -123,10 +198,34 @@ object AiChatClient {
                     put("role", "system")
                     put("content", systemPrompt)
                 })
-                put(JSONObject().apply {
-                    put("role", "user")
-                    put("content", text)
-                })
+                for (message in conversation) {
+                    val image = message.imageBase64
+                    put(JSONObject().apply {
+                        put("role", message.role)
+                        if (message.role == "user" && image != null) {
+                            put(
+                                "content",
+                                JSONArray().apply {
+                                    if (message.text.isNotBlank()) {
+                                        put(JSONObject().apply {
+                                            put("type", "text")
+                                            put("text", message.text)
+                                        })
+                                    }
+                                    put(JSONObject().apply {
+                                        put("type", "image_url")
+                                        put("image_url", JSONObject().put(
+                                            "url",
+                                            "data:${message.imageMimeType};base64,$image",
+                                        ))
+                                    })
+                                },
+                            )
+                        } else {
+                            put("content", message.text)
+                        }
+                    })
+                }
             },
         )
     }
@@ -134,7 +233,7 @@ object AiChatClient {
     private fun anthropicPayload(
         modelId: String,
         systemPrompt: String,
-        text: String,
+        conversation: List<AiChatHistoryMessage>,
     ): JSONObject = JSONObject().apply {
         put("model", modelId)
         put("max_tokens", 8192)
@@ -148,10 +247,40 @@ object AiChatClient {
         )
         put(
             "messages",
-            JSONArray().put(JSONObject().apply {
-                put("role", "user")
-                put("content", text)
-            }),
+            JSONArray().apply {
+                for (message in conversation) {
+                    val image = message.imageBase64
+                    put(JSONObject().apply {
+                        put("role", message.role)
+                        if (message.role == "user" && image != null) {
+                            put(
+                                "content",
+                                JSONArray().apply {
+                                    put(JSONObject().apply {
+                                        put("type", "image")
+                                        put(
+                                            "source",
+                                            JSONObject().apply {
+                                                put("type", "base64")
+                                                put("media_type", message.imageMimeType)
+                                                put("data", image)
+                                            },
+                                        )
+                                    })
+                                    if (message.text.isNotBlank()) {
+                                        put(JSONObject().apply {
+                                            put("type", "text")
+                                            put("text", message.text)
+                                        })
+                                    }
+                                },
+                            )
+                        } else {
+                            put("content", message.text)
+                        }
+                    })
+                }
+            },
         )
     }
 
@@ -218,7 +347,7 @@ object AiChatClient {
 
     private fun httpErrorMessage(code: Int): String {
         val message = when (code) {
-            400 -> "请求参数无效，请检查模型名称"
+            400 -> "请求参数无效，请检查模型名称及是否支持图片"
             401, 403 -> "API 密钥无效或无权限"
             404 -> "接口或模型不存在，请检查模型名称"
             429 -> "请求过于频繁或额度不足"
