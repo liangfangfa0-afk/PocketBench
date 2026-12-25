@@ -380,10 +380,10 @@ fun rememberCloudCatalog(
 }
 
 private fun catalogUrls(fileName: String): List<String> = listOf(
-    "https://ghproxy.net/https://raw.githubusercontent.com/liangfangfa0-afk/GeekLab/main/data/$fileName",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/liangfangfa0-afk/GeekLab/main/data/$fileName",
-    "https://ghfast.top/https://raw.githubusercontent.com/liangfangfa0-afk/GeekLab/main/data/$fileName",
-    "https://raw.githubusercontent.com/liangfangfa0-afk/GeekLab/main/data/$fileName",
+    "https://ghproxy.net/https://raw.githubusercontent.com/liangfangfa0-afk/PocketBench/main/data/$fileName",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/liangfangfa0-afk/PocketBench/main/data/$fileName",
+    "https://ghfast.top/https://raw.githubusercontent.com/liangfangfa0-afk/PocketBench/main/data/$fileName",
+    "https://raw.githubusercontent.com/liangfangfa0-afk/PocketBench/main/data/$fileName",
 )
 
 val RootCatalogSpec = CloudCatalogSpec(

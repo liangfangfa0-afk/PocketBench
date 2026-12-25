@@ -528,7 +528,7 @@ internal fun AiChatPage(modifier: Modifier = Modifier) {
                 onClearChat = ::clearChat,
                 onAskApp = {
                     tick()
-                    draft.edit { replace(0, length, "介绍一下极客实验室") }
+                    draft.edit { replace(0, length, "介绍一下 PocketBench") }
                 },
             )
         }
