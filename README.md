@@ -1,6 +1,8 @@
-# PocketBench
+# 极客实验室（原 PocketBench）
 
-PocketBench 是一个基于 Jetpack Compose 的 Android 工具应用，提供设备信息、ROOT 状态、资源专区、系统适配名单与云端更新等功能。当前版本：1.0.0.33。
+> 更名说明：项目于 2026-12-25 由 PocketBench 更名为极客实验室，应用名称与图标同步更新；为保证旧版本可通过云端清单正常升级，应用包名保持 `com.ljj.PocketBench` 不变。
+
+极客实验室是一个基于 Jetpack Compose 的 Android 工具应用，提供设备信息、ROOT 状态、资源专区、系统适配名单与云端更新等功能。当前版本：1.0.0.33。
 
 ## 功能
 
@@ -19,6 +21,7 @@ PocketBench 是一个基于 Jetpack Compose 的 Android 工具应用，提供设
 ## 项目信息
 
 - Application ID：`com.ljj.PocketBench`
+- GitHub 仓库：https://github.com/liangfangfa0-afk/GeekLab
 - Target SDK：36
 - Minimum SDK：34（Android 14）
 - UI：Jetpack Compose + COUI-Kit
@@ -53,4 +56,4 @@ APP 在内部从 GitHub Raw 数据源读取公开只读 JSON，并保留上次�
 - [荣耀 MagicOS](https://www.honor.com/cn/magic-os/)
 - [Apple iOS](https://www.apple.com.cn/ios/)
 
-适配名单与计划节点按公开信息展示。ColorOS 计划启动日期不代表全量推送完成；HarmonyOS 官方未公布整体适配百分比，PocketBench 不自行推算或虚构完成率。
+适配名单与计划节点按公开信息展示。ColorOS 计划启动日期不代表全量推送完成；HarmonyOS 官方未公布整体适配百分比，极客实验室不自行推算或虚构完成率。

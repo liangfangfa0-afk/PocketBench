@@ -6,28 +6,28 @@
       "id": "app_basic",
       "title": "应用基本信息",
       "keywords": ["pocketbench", "应用版本", "版本号", "当前版本", "包名", "这个应用是什么", "本应用", "应用介绍"],
-      "answer": "PocketBench 是 LJJ 开发的 Android 设备与 ROOT 辅助工具，包含设备信息、ROOT 状态检测、AI 助手、常用入口和资源索引等功能。\n当前安装版本：{{VERSION_NAME}}（versionCode {{VERSION_CODE}}）\n应用包名：com.ljj.PocketBench\n应用没有账号系统，也不会主动收集通讯录、短信、精确位置或相册等与功能无关的信息。",
+      "answer": "极客实验室是 LJJ 开发的 Android 设备与 ROOT 辅助工具，包含设备信息、ROOT 状态检测、AI 助手、常用入口和资源索引等功能。\n当前安装版本：{{VERSION_NAME}}（versionCode {{VERSION_CODE}}）\n应用包名：com.ljj.PocketBench\n应用没有账号系统，也不会主动收集通讯录、短信、精确位置或相册等与功能无关的信息。",
       "source": "app/build.gradle.kts、AndroidManifest.xml、应用用户协议"
     },
     {
       "id": "developer_channel",
       "title": "作者与官方渠道",
       "keywords": ["作者", "开发者", "酷安", "github", "telegram", "频道", "源码仓库", "tg频道"],
-      "answer": "开发者：LJJ\nGitHub 源码仓库：https://github.com/liangfangfa0-afk/PocketBench\nTelegram 频道：https://t.me/LJJPocketBench\n应用内“关于应用”页面提供作者主页、GitHub 源码和 Telegram 频道入口。",
+      "answer": "开发者：LJJ\nGitHub 源码仓库：https://github.com/liangfangfa0-afk/GeekLab\nTelegram 频道：https://t.me/LJJPocketBench\n应用内“关于应用”页面提供作者主页、GitHub 源码和 Telegram 频道入口。",
       "source": "应用“关于应用”页面与 GitHub 公开仓库"
     },
     {
       "id": "ai_provider_key",
       "title": "AI 助手与密钥",
       "keywords": ["ai助手", "deepseek", "gpt", "claude", "gemini", "通义千问", "qwen", "kimi", "智谱", "glm", "grok", "openrouter", "api密钥", "api key", "密钥", "配置模型", "模型服务", "模型名称"],
-      "answer": "AI 助手支持 DeepSeek、GPT、Claude、Gemini、通义千问、Kimi、智谱 GLM、Grok 和 OpenRouter 共 9 家服务商，API Key 由用户自行填写，应用不内置、不硬编码任何 Key。\n每个服务商都可以单独修改模型 ID；默认模型分别为 deepseek-chat、gpt-4o-mini、claude-opus-5-5、gemini-2.5-flash、qwen-plus、kimi-k2.5、glm-4.5-flash、grok-4.7、openai/gpt-4o-mini，具体以服务商官方文档为准。\n密钥使用 Android Keystore 中的 AES-256-GCM 密钥加密后保存在本机私有存储中，并已从云备份和设备迁移中排除；模型名称使用本机普通偏好存储。\n应用没有 PocketBench AI 后端，请求由本机直接发往你选择的模型服务商官方 HTTPS 接口，使用你自己的 API 额度。",
-      "source": "ai/AiProvider.kt、ai/AiApiKeyStore.kt、ai/AiModelStore.kt、ai/AiChatClient.kt"
+      "answer": "AI 助手支持 DeepSeek、GPT、Claude、Gemini、通义千问、Kimi、智谱 GLM、Grok 和 OpenRouter 共 9 家服务商，API Key 由用户自行填写，应用不内置、不硬编码任何 Key。\n每个服务商都可以单独修改模型 ID；默认模型分别为 deepseek-chat、gpt-4o-mini、claude-opus-5-5、gemini-2.5-flash、qwen-plus、kimi-k2.5、glm-4.5-flash、grok-4.7、openai/gpt-4o-mini，具体以服务商官方文档为准。\n密钥使用 Android Keystore 中的 AES-256-GCM 密钥加密后保存在本机私有存储中，并已从云备份和设备迁移中排除；模型名称使用本机普通偏好存储。\n应用没有极客实验室 AI 后端，请求由本机直接发往你选择的模型服务商官方 HTTPS 接口，使用你自己的 API 额度。\n保存密钥或发起请求前，应用会按服务商在本机校验官方常见格式（例如 DeepSeek 的 sk-、Gemini 的 AIza、Claude 的 sk-ant-api03-、Grok 的 xai-、OpenRouter 的 sk-or-v1-）；格式不符时会提示与官方不符并阻止发送，不会把错误密钥发给网络接口。",
+      "source": "ai/AiProvider.kt、ai/AiApiKeyStore.kt、ai/AiApiKeyValidator.kt、ai/AiModelStore.kt、ai/AiChatClient.kt"
     },
     {
       "id": "ai_chat_features",
       "title": "AI 聊天页面与拍照问图",
       "keywords": ["ai界面", "聊天页面", "拍照", "问图", "图片", "相册", "多轮对话", "聊天记录", "脚本检测模式", "扩展功能"],
-      "answer": "AI 助手现在是完整聊天页面：顶部显示当前服务商与模型，中间是多轮对话记录，底部是 COUI 原生消息输入栏。\n输入栏左侧可拍照，右侧加号面板可打开相册选图、切换脚本检测模式、进入模型与密钥设置或清空聊天记录；页面切换与扩展面板带滑动、展开和淡入淡出动画。\n相册调用系统照片选择器，不需要申请存储权限；拍照调用系统相机。图片会先在本机压缩为 JPEG 再随问题直接发送给你选择的服务商，不会上传到 PocketBench 服务器；聊天记录只保留在当前页面内存中，离开页面或退出应用后自动清空。\n当前模型需要支持图片输入才能完成拍照问图；若模型不支持，接口会返回错误并显示在对话中。",
+      "answer": "AI 助手现在是完整聊天页面：顶部显示当前服务商与模型，中间是多轮对话记录，底部是 COUI 原生消息输入栏。\n输入栏左侧可拍照，右侧加号面板可打开相册选图、切换脚本检测模式、进入模型与密钥设置或清空聊天记录；页面切换与扩展面板带滑动、展开和淡入淡出动画。\n相册调用系统照片选择器，不需要申请存储权限；拍照调用系统相机。图片会先在本机压缩为 JPEG 再随问题直接发送给你选择的服务商，不会上传到极客实验室服务器；聊天记录只保留在当前页面内存中，离开页面或退出应用后自动清空。\n当前模型需要支持图片输入才能完成拍照问图；若模型不支持，接口会返回错误并显示在对话中。",
       "source": "ui/AiChatPage.kt、ai/AiChatClient.kt、app/src/main/res/xml/file_paths.xml"
     },
     {

@@ -53,7 +53,7 @@ import kotlin.math.min
  * （GPL-3.0）：
  *  - BootregVideoPlayer：单层 H.264 TextureView 播放器（保留末帧、触感按视频帧同步）；
  *  - BootregMatteVideoSandwich：左右分屏彩色/遮罩（matte）视频的 GLES 合成播放器；
- * 触感桥接改为 PocketBench 的 PbHapticBridge（同一套官方 .he → RichTap 链路）。
+ * 触感桥接改为 极客实验室 的 PbHapticBridge（同一套官方 .he → RichTap 链路）。
  */
 
 /** How a decoded boot animation frame is fitted into its host. */
@@ -1282,7 +1282,7 @@ private class BootregMatteRenderer(
 
 /**
  * 官方 OnboardingAnimationHaptics 的等价桥接：把官方播放器的 setAllowed / onFrame / reset / release
- * 映射到 PocketBench 的 PbHapticBridge（.he → RichTap / 波形回退）。
+ * 映射到 极客实验室 的 PbHapticBridge（.he → RichTap / 波形回退）。
  */
 internal class OfficialAnimationHaptics(context: Context, @RawRes patternResId: Int) {
     private val bridge = PbHapticBridge(context.applicationContext).apply { resId = patternResId }

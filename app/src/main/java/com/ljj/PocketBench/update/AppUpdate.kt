@@ -96,7 +96,7 @@ object AppUpdateRepository {
         return AppUpdateInfo(
             versionCode = versionCode,
             versionName = versionName,
-            title = json.optString("title").trim().ifBlank { "PocketBench $versionName" },
+            title = json.optString("title").trim().ifBlank { "极客实验室 $versionName" },
             changelog = changelog,
             apkUrls = urls,
             apkSize = size,
@@ -351,7 +351,7 @@ object AppUpdateRepository {
 
     fun install(context: Context, file: File): AppInstallResult {
         if (!canRequestInstall(context)) {
-            return AppInstallResult(false, "尚未允许 PocketBench 安装应用")
+            return AppInstallResult(false, "尚未允许 极客实验室 安装应用")
         }
         val uri = runCatching {
             FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -489,7 +489,7 @@ object AppUpdateSession {
                 return@launch
             }
             if (!AppUpdateRepository.canRequestInstall(context.applicationContext)) {
-                state = AppUpdateState.Error("需要允许 PocketBench 安装未知应用", needsInstallPermission = true)
+                state = AppUpdateState.Error("需要允许 极客实验室 安装未知应用", needsInstallPermission = true)
                 return@launch
             }
             val install = AppUpdateRepository.install(context.applicationContext, file)

@@ -29,6 +29,8 @@ object AiApiKeyStore {
         val key = rawKey.trim()
         require(key.isNotBlank()) { "API Key 不能为空" }
         require(key.length <= MAX_KEY_LENGTH) { "API Key 过长" }
+        val validation = AiApiKeyValidator.validate(provider, key)
+        require(validation.isValid) { validation.message ?: "API Key 格式不正确" }
         val encrypted = encrypt(key)
         val saved = prefs(context).edit().putString(provider.prefKey, encrypted).commit()
         check(saved) { "密钥写入失败" }

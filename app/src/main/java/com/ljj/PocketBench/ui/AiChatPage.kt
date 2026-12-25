@@ -75,7 +75,6 @@ import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.chip.Chip
 import com.itos.coui.dialog.CouiSingleChoiceItem
 import com.itos.coui.dialog.SingleChoiceDialog
-import com.itos.coui.effect.CouiGlassPanelDefaults
 import com.itos.coui.effect.couiGlassPanel
 import com.itos.coui.icon.Icon as CouiIcon
 import com.itos.coui.icons.CouiIcons
@@ -90,6 +89,7 @@ import com.itos.coui.text.Text
 import com.itos.coui.textfield.TextField as CouiTextField
 import com.itos.coui.theme.CouiTheme
 import com.ljj.PocketBench.ai.AiApiKeyStore
+import com.ljj.PocketBench.ai.AiApiKeyValidator
 import com.ljj.PocketBench.ai.AiChatClient
 import com.ljj.PocketBench.ai.AiChatHistoryMessage
 import com.ljj.PocketBench.ai.AiModelStore
@@ -273,8 +273,10 @@ internal fun AiChatPage(modifier: Modifier = Modifier) {
     fun saveKey() {
         val raw = keyInput.trim()
         if (raw.isBlank() || isLoading) return
-        if (raw.length > AiApiKeyStore.MAX_KEY_LENGTH) {
-            keyNotice = "API Key 过长"
+        val validation = AiApiKeyValidator.validate(selectedProvider, raw)
+        if (!validation.isValid) {
+            keyNotice = validation.message
+                ?: "API 密钥格式不正确，与 ${selectedProvider.displayName} 官方格式不符"
             return
         }
         tick()
@@ -387,6 +389,15 @@ internal fun AiChatPage(modifier: Modifier = Modifier) {
                 isLoading = false
                 return@launch
             }
+            val keyValidation = AiApiKeyValidator.validate(provider, key)
+            if (!keyValidation.isValid) {
+                appendAssistantMessage(
+                    "${keyValidation.message ?: "API 密钥格式不正确，与 ${provider.displayName} 官方格式不符"} 请点击上方模型栏进入“模型与密钥设置”重新填写。",
+                    isError = true,
+                )
+                isLoading = false
+                return@launch
+            }
 
             val outcome = withContext(Dispatchers.IO) {
                 runCatching {
@@ -471,7 +482,10 @@ internal fun AiChatPage(modifier: Modifier = Modifier) {
                 },
                 keyInput = keyInput,
                 onKeyInputChange = { value ->
-                    if (value.length <= AiApiKeyStore.MAX_KEY_LENGTH) keyInput = value
+                    if (value.length <= AiApiKeyStore.MAX_KEY_LENGTH) {
+                        keyInput = value
+                        keyNotice = ""
+                    }
                 },
                 keyNotice = keyNotice,
                 onSaveKey = ::saveKey,
@@ -514,7 +528,7 @@ internal fun AiChatPage(modifier: Modifier = Modifier) {
                 onClearChat = ::clearChat,
                 onAskApp = {
                     tick()
-                    draft.edit { replace(0, length, "介绍一下 PocketBench") }
+                    draft.edit { replace(0, length, "介绍一下极客实验室") }
                 },
             )
         }
@@ -574,42 +588,22 @@ private fun AiConversationContent(
     }
 
     Column(modifier = modifier) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            GlassCard {
-                Item(
-                    onClick = onOpenSettings,
-                    icon = { PageItemIcon(CouiIcons.Filled.WandSpark, PageIconPurple) },
-                    iconSize = 24.dp,
-                    summary = {
-                        Text(
-                            text = "${selectedProvider.displayName} · $selectedModel",
-                            kind = CouiTextKind.ItemSummary,
-                        )
-                    },
-                    trailing = { GlassChevron() },
-                ) {
-                    Text(text = "当前模型", kind = CouiTextKind.ItemTitle)
+            Chip(onClick = onOpenSettings) {
+                Text(text = "${selectedProvider.displayName} · $selectedModel", kind = CouiTextKind.Chip)
+            }
+            if (!keyConfigured) {
+                Chip(onClick = onOpenSettings) {
+                    Text(text = "未配置密钥", kind = CouiTextKind.Chip)
                 }
             }
-            if (!keyConfigured || scriptMode) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (!keyConfigured) {
-                        Chip(onClick = onOpenSettings) {
-                            Text(text = "未配置密钥 · 去配置", kind = CouiTextKind.Chip)
-                        }
-                    }
-                    if (scriptMode) {
-                        Chip(onClick = onToggleScriptMode) {
-                            Text(text = "脚本检测中 ×", kind = CouiTextKind.Chip)
-                        }
-                    }
+            if (scriptMode) {
+                Chip(onClick = onToggleScriptMode) {
+                    Text(text = "脚本检测中 ×", kind = CouiTextKind.Chip)
                 }
             }
         }
@@ -675,15 +669,12 @@ private fun AiConversationContent(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Box(
-                            modifier = Modifier
-                                .size(58.dp)
-                                .couiGlassPanel(shape = CouiShape(18.dp, 2.4f))
-                                .padding(3.dp),
+                            modifier = Modifier.size(54.dp).clip(CouiShape(14.dp, 2f)),
                         ) {
                             Image(
                                 bitmap = preview.bitmap,
                                 contentDescription = "待发送的图片",
-                                modifier = Modifier.fillMaxSize().clip(CouiShape(15.dp, 2.2f)),
+                                modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop,
                             )
                         }
@@ -748,52 +739,50 @@ private fun AiWelcomeState(
     onScript: () -> Unit,
 ) {
     val colors = CouiPageDefaults.themeColors()
-    GlassCard(modifier = modifier.padding(top = 12.dp)) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+    Column(
+        modifier = modifier.fillMaxWidth().padding(top = 28.dp, bottom = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier.size(72.dp).couiGlassPanel(shape = CouiShape(36.dp, 2f)),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier.size(80.dp).couiGlassPanel(shape = CouiShape(40.dp, 2.6f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                CouiIcon(
-                    imageVector = CouiIcons.Filled.AI,
-                    contentDescription = null,
-                    modifier = Modifier.size(38.dp),
-                    tint = PageIconPurple,
-                )
+            CouiIcon(
+                imageVector = CouiIcons.Filled.AI,
+                contentDescription = null,
+                modifier = Modifier.size(34.dp),
+                tint = Color.Unspecified,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = "有什么可以帮你？",
+            kind = CouiTextKind.ItemTitle,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = "可以提问、拍照问图，也可以让我检测一段脚本。",
+            kind = CouiTextKind.ItemSummary,
+            color = colors.summary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(18.dp))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Chip(onClick = onAskApp) {
+                Text(text = "介绍一下应用", kind = CouiTextKind.Chip)
             }
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = "有什么可以帮你？",
-                kind = CouiTextKind.ItemTitle,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = "可以提问、拍照问图，也可以让我检测一段脚本。",
-                kind = CouiTextKind.ItemSummary,
-                color = colors.summary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(18.dp))
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Chip(onClick = onAskApp) {
-                    Text(text = "介绍一下应用", kind = CouiTextKind.Chip)
-                }
-                Chip(onClick = onCamera) {
-                    Text(text = "拍照问图", kind = CouiTextKind.Chip)
-                }
-                Chip(onClick = onScript) {
-                    Text(text = "检测脚本", kind = CouiTextKind.Chip)
-                }
+            Chip(onClick = onCamera) {
+                Text(text = "拍照问图", kind = CouiTextKind.Chip)
+            }
+            Chip(onClick = onScript) {
+                Text(text = "检测脚本", kind = CouiTextKind.Chip)
             }
         }
     }
@@ -805,14 +794,6 @@ private fun AiMessageBubble(
     modifier: Modifier = Modifier,
 ) {
     val isUser = message.fromUser
-    val bubbleMaterial = CouiGlassPanelDefaults.material(
-        dark = CouiTheme.isDark,
-        themeTint = when {
-            message.isError -> Color(0xFFFF453A)
-            isUser -> PageIconBlue
-            else -> Color.Transparent
-        },
-    )
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
@@ -829,17 +810,14 @@ private fun AiMessageBubble(
             message.image?.let { image ->
                 Box(
                     modifier = Modifier
-                        .widthIn(max = 232.dp)
-                        .couiGlassPanel(shape = CouiShape(22.dp, 2.6f))
-                        .padding(5.dp),
+                        .widthIn(max = 220.dp)
+                        .heightIn(max = 260.dp)
+                        .clip(CouiShape(18.dp, 2f)),
                 ) {
                     Image(
                         bitmap = image.bitmap,
                         contentDescription = "聊天图片",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 250.dp)
-                            .clip(CouiShape(17.dp, 2f)),
+                        modifier = Modifier.fillMaxWidth(),
                         contentScale = ContentScale.Fit,
                     )
                 }
@@ -849,16 +827,13 @@ private fun AiMessageBubble(
             }
             if (message.text.isNotBlank()) {
                 Box(
-                    modifier = Modifier.couiGlassPanel(
-                        shape = CouiShape(20.dp, 2.6f),
-                        material = bubbleMaterial,
-                    ),
+                    modifier = Modifier.couiGlassPanel(shape = CouiShape(20.dp, 2.4f)),
                 ) {
                     Text(
                         text = message.text,
                         kind = CouiTextKind.ItemSummary,
                         color = if (message.isError) Color(0xFFFF6B6B) else Color.Unspecified,
-                        modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                     )
                 }
             }
@@ -873,21 +848,20 @@ private fun AiMessageBubble(
 @Composable
 private fun AiAvatar(isUser: Boolean) {
     Box(
-        modifier = Modifier.size(34.dp).couiGlassPanel(shape = CouiShape(17.dp, 2.2f)),
+        modifier = Modifier.size(34.dp).couiGlassPanel(shape = CouiShape(17.dp, 2f)),
         contentAlignment = Alignment.Center,
     ) {
         CouiIcon(
             imageVector = if (isUser) CouiIcons.Filled.UserCircle else CouiIcons.Filled.AI,
             contentDescription = null,
             modifier = Modifier.size(20.dp),
-            tint = if (isUser) PageIconBlue else PageIconPurple,
+            tint = Color.Unspecified,
         )
     }
 }
 
 @Composable
 private fun AiTypingBubble(modifier: Modifier = Modifier) {
-    val colors = CouiPageDefaults.themeColors()
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Start,
@@ -895,12 +869,11 @@ private fun AiTypingBubble(modifier: Modifier = Modifier) {
     ) {
         AiAvatar(isUser = false)
         Spacer(Modifier.width(8.dp))
-        Box(modifier = Modifier.couiGlassPanel(shape = CouiShape(20.dp, 2.6f))) {
+        Box(modifier = Modifier.couiGlassPanel(shape = CouiShape(20.dp, 2.4f))) {
             Text(
                 text = "正在思考…",
                 kind = CouiTextKind.ItemSummary,
-                color = colors.summary,
-                modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             )
         }
     }
@@ -917,10 +890,7 @@ private fun AiAttachmentPanel(
     onSettings: () -> Unit,
     onClear: () -> Unit,
 ) {
-    GlassGroup(
-        title = "扩展功能",
-        footer = "图片会先在本机压缩，再直接发送给当前服务商，不会上传到 PocketBench 服务器。",
-    ) {
+    GlassCard {
         Item(
             onClick = onCamera,
             enabled = !isLoading,
@@ -1096,10 +1066,18 @@ private fun AiSettingsContent(
                         }
                     }
                     if (keyNotice.isNotBlank()) {
-                        Text(text = keyNotice, kind = CouiTextKind.ItemSummary)
+                        val isError = keyNotice.contains("不正确") ||
+                            keyNotice.contains("不符") ||
+                            keyNotice.contains("失败") ||
+                            keyNotice.contains("过长")
+                        Text(
+                            text = keyNotice,
+                            kind = CouiTextKind.ItemSummary,
+                            color = if (isError) Color(0xFFFF453A) else Color.Unspecified,
+                        )
                     }
                     Text(
-                        text = "密钥只保存在本机，使用 Android Keystore 加密；仅用于直连 ${selectedProvider.displayName} 接口。",
+                        text = "官方格式：${AiApiKeyValidator.hintFor(selectedProvider)}。\n密钥只保存在本机，使用 Android Keystore 加密；仅用于直连 ${selectedProvider.displayName} 接口。",
                         kind = CouiTextKind.ItemSummary,
                     )
                 }

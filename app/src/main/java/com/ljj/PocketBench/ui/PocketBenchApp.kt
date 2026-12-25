@@ -352,7 +352,7 @@ fun PocketBenchApp(
                         "appVersion" -> "关于应用"
                         "ai" -> "AI 助手"
                         "settings" -> "设置"
-                        else -> "PocketBench"
+                        else -> "极客实验室"
                     }
                     if (isCatalogPage && catalogSearchState != null) {
                         TopAppBarSearch(
@@ -660,7 +660,7 @@ fun PocketBenchApp(
                     "adaptation_apple" -> RemoteAdaptationPage(section = "apple", title = "iOS 27", onOpenOfficial = { uriHandler.openUri("https://support.apple.com/zh-cn/guide/iphone/iphe3fa5df43/27/ios/27") })
                     "appVersion" -> AboutAppPage(
                         onOpenAuthor = { uriHandler.openUri("https://www.coolapk.com/u/36837813") },
-                        onOpenRepository = { uriHandler.openUri("https://github.com/liangfangfa0-afk/PocketBench") },
+                        onOpenRepository = { uriHandler.openUri("https://github.com/liangfangfa0-afk/GeekLab") },
                         onOpenTelegram = { uriHandler.openUri("https://t.me/LJJPocketBench") },
                     )
                     "settings" -> SettingsPage(
@@ -794,7 +794,7 @@ fun PocketBenchApp(
             visible = startupAgreementAccepted && announcementVisible && !AnnouncementSession.loading,
             onDismissRequest = {},
             dark = dark,
-            title = AnnouncementSession.announcement?.title ?: "PocketBench 公告",
+            title = AnnouncementSession.announcement?.title ?: "极客实验室公告",
             message = AnnouncementSession.announcement?.content ?: "云端公告暂时不可用，请稍后重试。",
             confirmAction = CouiDialogAction(
                 text = "知道了",
@@ -2430,19 +2430,14 @@ private fun AboutAppPage(
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            modifier = Modifier.size(144.dp).couiGlassPanel(shape = CouiShape(72.dp, 3f)),
+            modifier = Modifier.size(144.dp).couiGlassPanel(shape = CouiShape(36.dp, 2.8f)),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier.size(104.dp).clip(CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_pocketbench),
-                    contentDescription = "PocketBench 图标",
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.ic_jikeshiyanshi),
+                contentDescription = "极客实验室图标",
+                modifier = Modifier.size(116.dp).clip(CouiShape(28.dp, 2.6f)),
+            )
         }
     }
     Spacer(Modifier.height(20.dp))

@@ -125,14 +125,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * PocketBench 开机/欢迎流程（ColorOS 17 原版开屏动效复刻，仅首次激活时展示一次）。
+ * 极客实验室开机/欢迎流程（ColorOS 17 原版开屏动效复刻，仅首次激活时展示一次）。
  *
  * 素材、时序参数与触感来源：Nevkythera/ColorOS-SplashScreen-Evolution（GPL-3.0）
  *   - c17_guide_first_startup.mp4 + c17_welcome_startup_haptic.he：开机融合
  *   - c17_guide_page_image_background.webp + c17_guide_video_background.mp4 + c17_guide_little_cloth.mp4：欢迎页
  *   - c17_anim_of_complete_page.mp4 + c17_vibration_res_of_complete_page.he：完成页
  *
- * 流程：开机融合 → 欢迎页（你好，PocketBench 已焕然一新）→ 统一用户协议 → 完成页（一切准备就绪）。
+ * 流程：开机融合 → 欢迎页（你好，极客实验室已焕然一新）→ 统一用户协议 → 完成页（一切准备就绪）。
  */
 
 val LocalColorOsOpeningActive = staticCompositionLocalOf { false }
@@ -213,10 +213,10 @@ fun ColorOsBootOpening(
 }
 
 // ---------------------------------------------------------------------------
-// 全流程文案：欢迎 → 统一用户协议（含开屏公告的《PocketBench 用户协议》）→ 一切准备就绪
+// 全流程文案：欢迎 → 统一用户协议（含开屏公告的《极客实验室用户协议》）→ 一切准备就绪
 // ---------------------------------------------------------------------------
-private const val STARTUP_AGREEMENT_TITLE = "PocketBench 用户协议"
-private const val STARTUP_AGREEMENT_BODY = """本协议是您与 PocketBench 开发者（以下简称“开发者”）之间，关于下载、安装和使用 PocketBench（以下简称“本应用”）的约定。您点击“同意”即表示已阅读、理解并同意本协议；如不同意，请点击“退出应用”。
+private const val STARTUP_AGREEMENT_TITLE = "极客实验室用户协议"
+private const val STARTUP_AGREEMENT_BODY = """本协议是您与极客实验室开发者（以下简称“开发者”）之间，关于下载、安装和使用极客实验室（以下简称“本应用”）的约定。您点击“同意”即表示已阅读、理解并同意本协议；如不同意，请点击“退出应用”。
 
 一、应用性质
 本应用是个人开发的辅助工具，与 OPPO、ColorOS、Android、Google 等官方无隶属、授权或背书关系。机型、适配、资源和公告信息仅供参考，请以实际设备为准。
@@ -235,7 +235,7 @@ private const val STARTUP_AGREEMENT_BODY = """本协议是您与 PocketBench 开
 五、免责、协议与联系
 本应用按现状提供，不保证所有设备可用、服务不中断或资源绝对安全。在法律允许的范围内，开发者不对因使用本应用、第三方资源或高权限操作造成的间接损失、数据丢失、设备损坏等承担责任；法律另有规定的除外。
 
-开发者可能调整功能或更新协议，更新内容以应用内展示为准；如不同意，请停止使用。源码与项目地址：https://github.com/liangfangfa0-afk/PocketBench，源码使用请遵守仓库许可；侵权或协议问题可通过 GitHub Issues 或评论联系。"""
+开发者可能调整功能或更新协议，更新内容以应用内展示为准；如不同意，请停止使用。源码与项目地址：https://github.com/liangfangfa0-afk/GeekLab，源码使用请遵守仓库许可；侵权或协议问题可通过 GitHub Issues 或评论联系。"""
 
 private class OpeningCopy(val english: Boolean) {
     private fun t(zh: String, en: String) = if (english) en else zh
@@ -254,40 +254,40 @@ private class OpeningCopy(val english: Boolean) {
             ),
             OpeningAgreement(
                 t("使用条款与风险声明", "Terms of use & risk notice"),
-                t("理解使用 PocketBench 的权利与义务", "Understand your rights and duties when using PocketBench"),
+                t("理解使用极客实验室的权利与义务", "Understand your rights and duties when using 极客实验室"),
                 t(
-                    "PocketBench 是一款开源玩机辅助工具，按“现状”提供。修改系统设置、安装模块或刷入镜像前请确认来源可信，并自行承担可能造成的数据丢失或设备异常风险。",
-                    "PocketBench is an open-source device utility provided \"as is\". Before changing system settings, installing modules or flashing images, make sure the source is trustworthy and accept the risk of data loss or device issues.",
+                    "极客实验室是一款开源玩机辅助工具，按“现状”提供。修改系统设置、安装模块或刷入镜像前请确认来源可信，并自行承担可能造成的数据丢失或设备异常风险。",
+                    "极客实验室 is an open-source device utility provided \"as is\". Before changing system settings, installing modules or flashing images, make sure the source is trustworthy and accept the risk of data loss or device issues.",
                 ),
             ),
             OpeningAgreement(
                 t("隐私与数据处理说明", "Privacy & data notice"),
                 t("了解设备数据如何读取、保存以及何时联网", "Learn what device data is read, stored and when it goes online"),
                 t(
-                    "PocketBench 的设备状态信息仅在本机读取和保存；只有你主动触发资源索引、公告或更新检查时才会联网访问对应地址。",
-                    "Device state is read and stored only on this device. PocketBench goes online only when you explicitly load the resource index, announcements or update checks.",
+                    "极客实验室的设备状态信息仅在本机读取和保存；只有你主动触发资源索引、公告或更新检查时才会联网访问对应地址。",
+                    "Device state is read and stored only on this device. 极客实验室 goes online only when you explicitly load the resource index, announcements or update checks.",
                 ),
             ),
             OpeningAgreement(
                 t("Root 与特权访问声明", "Root & privileged access"),
                 t("了解 Root、模块与系统级权限的使用边界", "Understand the boundaries of root, modules and system-level permissions"),
                 t(
-                    "PocketBench 的部分功能依赖 Root、LSPosed 或系统级权限。授予权限或安装模块前请确认来源可信，并自行承担可能造成的设备异常；PocketBench 不会在未经你操作的情况下修改系统分区或自动安装模块。",
-                    "Some PocketBench features rely on root, LSPosed or system-level permissions. Before granting access or installing modules, make sure the source is trustworthy and accept the risk of device issues. PocketBench never modifies system partitions or installs modules without your action.",
+                    "极客实验室的部分功能依赖 Root、LSPosed 或系统级权限。授予权限或安装模块前请确认来源可信，并自行承担可能造成的设备异常；极客实验室不会在未经你操作的情况下修改系统分区或自动安装模块。",
+                    "Some 极客实验室 features rely on root, LSPosed or system-level permissions. Before granting access or installing modules, make sure the source is trustworthy and accept the risk of device issues. 极客实验室 never modifies system partitions or installs modules without your action.",
                 ),
             ),
             OpeningAgreement(
                 t("开源软件与许可证声明", "Open-source licenses"),
-                t("PocketBench 与第三方组件分别依照各自许可证提供", "PocketBench and third-party components are provided under their own licenses"),
+                t("极客实验室与第三方组件分别依照各自许可证提供", "极客实验室 and third-party components are provided under their own licenses"),
                 t(
-                    "PocketBench 自身源码公开在 GitHub 仓库；COUI-Kit 等第三方组件遵循各自的开源许可证，完整清单可以在“关于 → 开源鸣谢”中查看。",
-                    "PocketBench's own source is public on GitHub. Third-party components such as COUI-Kit follow their respective licenses; see About → Open-source credits for the full list.",
+                    "极客实验室自身源码公开在 GitHub 仓库；COUI-Kit 等第三方组件遵循各自的开源许可证，完整清单可以在“关于 → 开源鸣谢”中查看。",
+                    "极客实验室's own source is public on GitHub. Third-party components such as COUI-Kit follow their respective licenses; see About → Open-source credits for the full list.",
                 ),
             ),
         )
 
     val completeTitle get() = t("一切准备就绪", "All set")
-    val enterApp get() = t("进入 PocketBench", "Enter PocketBench")
+    val enterApp get() = t("进入极客实验室", "Enter 极客实验室")
 }
 
 private data class OpeningAgreement(
@@ -1038,7 +1038,7 @@ private fun StartupFusionScene(onFinished: () -> Unit) {
 @Composable
 private fun WelcomeScene(onFinished: () -> Unit) {
     val firstTitle = "你好\nHello"
-    val secondTitle = "PocketBench\n已焕然一新"
+    val secondTitle = "极客实验室\n已焕然一新"
     var slideDownCompleted by remember { mutableStateOf(false) }
     var welcomeDollFinished by remember { mutableStateOf(false) }
     var dollFirstFrame by remember { mutableStateOf(false) }
@@ -1320,7 +1320,7 @@ private fun OpeningPage(content: @Composable () -> Unit) {
 
 // ---------------------------------------------------------------------------
 // 阶段 2：统一用户协议（ColorOS 官方协议页排版：半透明白色卡片 + 编号 + 展开箭头 + 统一勾选）
-// 除原有 4 份声明外，还写入了开屏公告里的《PocketBench 用户协议》全文。
+// 除原有 4 份声明外，还写入了开屏公告里的《极客实验室用户协议》全文。
 // ---------------------------------------------------------------------------
 @Composable
 private fun AgreementsPage(
@@ -1522,7 +1522,7 @@ private fun CompletePage(
             modifier = Modifier.fillMaxSize(),
         ) {
             Image(
-                painter = painterResource(R.drawable.ic_pocketbench),
+                painter = painterResource(R.drawable.ic_jikeshiyanshi),
                 contentDescription = null,
                 modifier = Modifier
                     .align(Alignment.Center)
