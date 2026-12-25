@@ -12,7 +12,7 @@ android {
         minSdk = 34
         targetSdk = 36
         versionCode = 34
-        versionName = "1.0.0.34 BETA2"
+        versionName = "1.0.0.34 BETA2.1"
     }
     buildFeatures { compose = true }
     compileOptions {

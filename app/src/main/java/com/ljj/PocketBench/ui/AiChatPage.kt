@@ -11,6 +11,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -397,13 +407,34 @@ internal fun AiChatPage(modifier: Modifier = Modifier) {
         }
     }
 
-    Column(
+    BackHandler(enabled = showSettings) { showSettings = false }
+
+    AnimatedContent(
         modifier = modifier
             .fillMaxSize()
             .windowInsetsPadding(rememberCouiImeInsets()),
-    ) {
-        if (showSettings) {
-            BackHandler { showSettings = false }
+        targetState = showSettings,
+        transitionSpec = {
+            val opening = targetState
+            val enter = if (opening) {
+                slideInHorizontally(animationSpec = tween(260), initialOffsetX = { it / 5 }) +
+                    fadeIn(animationSpec = tween(200))
+            } else {
+                slideInHorizontally(animationSpec = tween(260), initialOffsetX = { -it / 5 }) +
+                    fadeIn(animationSpec = tween(200))
+            }
+            val exit = if (opening) {
+                slideOutHorizontally(animationSpec = tween(220), targetOffsetX = { -it / 6 }) +
+                    fadeOut(animationSpec = tween(160))
+            } else {
+                slideOutHorizontally(animationSpec = tween(220), targetOffsetX = { it / 6 }) +
+                    fadeOut(animationSpec = tween(160))
+            }
+            enter togetherWith exit
+        },
+        label = "AiChatSettingsTransition",
+    ) { settingsOpen ->
+        if (settingsOpen) {
             AiSettingsContent(
                 modifier = Modifier.fillMaxSize(),
                 selectedProvider = selectedProvider,
@@ -536,6 +567,10 @@ private fun AiConversationContent(
         val lastIndex = messages.size + if (isLoading) 1 else 0 - 1
         if (lastIndex >= 0) listState.animateScrollToItem(lastIndex)
     }
+    var lastPendingImage by remember { mutableStateOf<AiChatImageAttachment?>(null) }
+    LaunchedEffect(pendingImage) {
+        if (pendingImage != null) lastPendingImage = pendingImage
+    }
 
     Column(modifier = modifier) {
         FlowRow(
@@ -567,6 +602,7 @@ private fun AiConversationContent(
             if (messages.isEmpty() && !isLoading) {
                 item(key = "welcome") {
                     AiWelcomeState(
+                        modifier = Modifier.animateItem(),
                         onAskApp = onAskApp,
                         onCamera = onCamera,
                         onScript = onToggleScriptMode,
@@ -574,16 +610,22 @@ private fun AiConversationContent(
                 }
             }
             items(messages, key = { it.id }) { message ->
-                AiMessageBubble(message = message)
+                AiMessageBubble(message = message, modifier = Modifier.animateItem())
             }
             if (isLoading) {
                 item(key = "typing") {
-                    AiTypingBubble()
+                    AiTypingBubble(modifier = Modifier.animateItem())
                 }
             }
         }
 
-        if (attachmentPanelVisible) {
+        AnimatedVisibility(
+            visible = attachmentPanelVisible,
+            enter = expandVertically(animationSpec = tween(240), expandFrom = Alignment.Bottom) +
+                fadeIn(animationSpec = tween(180)),
+            exit = shrinkVertically(animationSpec = tween(200), shrinkTowards = Alignment.Bottom) +
+                fadeOut(animationSpec = tween(140)),
+        ) {
             AiAttachmentPanel(
                 messagesEmpty = messages.isEmpty(),
                 isLoading = isLoading,
@@ -596,33 +638,42 @@ private fun AiConversationContent(
             )
         }
 
-        if (pendingImage != null) {
-            GlassCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Box(
-                        modifier = Modifier.size(54.dp).clip(CouiShape(14.dp, 2f)),
+        AnimatedVisibility(
+            visible = pendingImage != null,
+            enter = expandVertically(animationSpec = tween(240), expandFrom = Alignment.Bottom) +
+                fadeIn(animationSpec = tween(180)),
+            exit = shrinkVertically(animationSpec = tween(200), shrinkTowards = Alignment.Bottom) +
+                fadeOut(animationSpec = tween(140)),
+        ) {
+            val preview = pendingImage ?: lastPendingImage
+            if (preview != null) {
+                GlassCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Image(
-                            bitmap = pendingImage.bitmap,
-                            contentDescription = "待发送的图片",
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = "已添加图片", kind = CouiTextKind.ItemTitle)
-                        Text(text = "发送时会随问题一起交给模型", kind = CouiTextKind.ItemSummary)
-                    }
-                    Button(
-                        onClick = onRemoveImage,
-                        enabled = !isLoading,
-                        style = CouiButtonStyle.Secondary,
-                    ) {
-                        Text(text = "移除", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
+                        Box(
+                            modifier = Modifier.size(54.dp).clip(CouiShape(14.dp, 2f)),
+                        ) {
+                            Image(
+                                bitmap = preview.bitmap,
+                                contentDescription = "待发送的图片",
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = "已添加图片", kind = CouiTextKind.ItemTitle)
+                            Text(text = "发送时会随问题一起交给模型", kind = CouiTextKind.ItemSummary)
+                        }
+                        Button(
+                            onClick = onRemoveImage,
+                            enabled = !isLoading,
+                            style = CouiButtonStyle.Secondary,
+                        ) {
+                            Text(text = "移除", kind = CouiTextKind.Button, textAlign = TextAlign.Center)
+                        }
                     }
                 }
             }
@@ -667,13 +718,14 @@ private fun AiConversationContent(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AiWelcomeState(
+    modifier: Modifier = Modifier,
     onAskApp: () -> Unit,
     onCamera: () -> Unit,
     onScript: () -> Unit,
 ) {
     val colors = CouiPageDefaults.themeColors()
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 12.dp),
+        modifier = modifier.fillMaxWidth().padding(top = 28.dp, bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -722,10 +774,13 @@ private fun AiWelcomeState(
 }
 
 @Composable
-private fun AiMessageBubble(message: AiChatMessage) {
+private fun AiMessageBubble(
+    message: AiChatMessage,
+    modifier: Modifier = Modifier,
+) {
     val isUser = message.fromUser
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Top,
     ) {
@@ -791,9 +846,9 @@ private fun AiAvatar(isUser: Boolean) {
 }
 
 @Composable
-private fun AiTypingBubble() {
+private fun AiTypingBubble(modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.Top,
     ) {
@@ -834,6 +889,9 @@ private fun AiAttachmentPanel(
             enabled = !isLoading,
             icon = { PageItemIcon(CouiIcons.Filled.Photo, PageIconGreen) },
             iconSize = 24.dp,
+            summary = {
+                Text(text = "调用系统照片选择器，无需存储权限", kind = CouiTextKind.ItemSummary)
+            },
         ) {
             Text(text = "从相册选择", kind = CouiTextKind.ItemTitle)
         }
