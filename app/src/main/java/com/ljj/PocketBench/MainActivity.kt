@@ -7,11 +7,13 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 import com.itos.coui.theme.CouiTheme
@@ -28,6 +31,7 @@ import com.ljj.PocketBench.device.DeviceMonitorController
 import com.ljj.PocketBench.ui.ColorOsBootOpening
 import com.ljj.PocketBench.ui.LocalColorOsOpeningActive
 import com.ljj.PocketBench.ui.PocketBenchApp
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private lateinit var deviceMonitorController: DeviceMonitorController
@@ -99,6 +103,12 @@ private fun CouiThemeHost(deviceMonitor: DeviceMonitorController) {
     }
 
     CouiTheme(darkTheme = darkTheme) {
+        // 安卓 12+ 系统启动页会强制绘制应用图标；先以纯白整屏覆盖 2 秒，再显示应用内容或开屏动画。
+        var launchWhiteCoverVisible by rememberSaveable { mutableStateOf(true) }
+        LaunchedEffect(Unit) {
+            delay(2_000)
+            launchWhiteCoverVisible = false
+        }
         // 开机欢迎流程每个安装只激活一次：激活过后再次进入直接显示主页。
         var welcomeSplashVisible by rememberSaveable {
             mutableStateOf(!preferences.getBoolean("coloros_opening_activated", false))
@@ -106,43 +116,55 @@ private fun CouiThemeHost(deviceMonitor: DeviceMonitorController) {
         var welcomeLightSurface by remember { mutableStateOf(false) }
         val systemBarColor = com.itos.coui.theme.CouiTheme.colorScheme.background.toArgb()
         SideEffect {
-            activity.window.statusBarColor = if (welcomeSplashVisible) {
-                if (welcomeLightSurface) android.graphics.Color.WHITE else android.graphics.Color.BLACK
+            activity.window.statusBarColor = when {
+                launchWhiteCoverVisible -> android.graphics.Color.WHITE
+                welcomeSplashVisible -> if (welcomeLightSurface) android.graphics.Color.WHITE else android.graphics.Color.BLACK
+                else -> systemBarColor
+            }
+            activity.window.navigationBarColor = if (launchWhiteCoverVisible) {
+                android.graphics.Color.WHITE
             } else {
                 systemBarColor
             }
-            activity.window.navigationBarColor = systemBarColor
             WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
-                isAppearanceLightStatusBars = if (welcomeSplashVisible) welcomeLightSurface else !darkTheme
-                isAppearanceLightNavigationBars = !darkTheme
+                isAppearanceLightStatusBars = when {
+                    launchWhiteCoverVisible -> true
+                    welcomeSplashVisible -> welcomeLightSurface
+                    else -> !darkTheme
+                }
+                isAppearanceLightNavigationBars = if (launchWhiteCoverVisible) true else !darkTheme
             }
         }
         Box(Modifier.fillMaxSize()) {
-            CompositionLocalProvider(LocalColorOsOpeningActive provides welcomeSplashVisible) {
-                PocketBenchApp(
-                    deviceMonitor = deviceMonitor,
-                    onExitApp = { activity.finishAndRemoveTask() },
-                    themeMode = themeMode,
-                    onThemeModeChange = { mode ->
-                        themeMode = mode
-                        preferences.edit().putString("theme_mode", mode).apply()
-                    },
-                    onOpenNotificationSettings = {
-                        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
-                        activity.startActivity(intent)
-                    },
-                )
-            }
-            if (welcomeSplashVisible) {
-                ColorOsBootOpening(
-                    modifier = Modifier.align(Alignment.Center).fillMaxSize(),
-                    onLightSurfaceChange = { welcomeLightSurface = it },
-                    onFinished = {
-                        welcomeSplashVisible = false
-                        welcomeLightSurface = false
-                    },
-                )
+            if (launchWhiteCoverVisible) {
+                Box(Modifier.fillMaxSize().background(Color.White))
+            } else {
+                CompositionLocalProvider(LocalColorOsOpeningActive provides welcomeSplashVisible) {
+                    PocketBenchApp(
+                        deviceMonitor = deviceMonitor,
+                        onExitApp = { activity.finishAndRemoveTask() },
+                        themeMode = themeMode,
+                        onThemeModeChange = { mode ->
+                            themeMode = mode
+                            preferences.edit().putString("theme_mode", mode).apply()
+                        },
+                        onOpenNotificationSettings = {
+                            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+                            activity.startActivity(intent)
+                        },
+                    )
+                }
+                if (welcomeSplashVisible) {
+                    ColorOsBootOpening(
+                        modifier = Modifier.align(Alignment.Center).fillMaxSize(),
+                        onLightSurfaceChange = { welcomeLightSurface = it },
+                        onFinished = {
+                            welcomeSplashVisible = false
+                            welcomeLightSurface = false
+                        },
+                    )
+                }
             }
         }
     }
