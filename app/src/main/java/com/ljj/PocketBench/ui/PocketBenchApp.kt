@@ -265,7 +265,6 @@ fun PocketBenchApp(
     }
 
     fun requestRootResources() {
-        tick()
         if (ResourceNoticeStore.isAccepted(context)) {
             navigationForward = selectedTab != 1
             selectedTab = 1
@@ -526,7 +525,7 @@ fun PocketBenchApp(
                         }
                         Item(
                             modifier = Modifier.weight(1f),
-                            onClick = { requestRootResources() },
+                            onClick = { tick(); requestRootResources() },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             icon = { Image(CouiIcons.Filled.CloudData, contentDescription = "资源专区") },
                         ) {
